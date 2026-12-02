@@ -344,6 +344,7 @@ SCREENS.impressum=()=>{let h=svg(`<rect width="390" height="844" fill="#14143a"/
    <h3>Woher die Quiz-Inhalte kommen</h3><p>Die Fragen beruhen auf den Level-Checklisten (Level 1 bis 3) und der Kursinhaltsliste (Level 4) von Berlin loves WCS, zu finden auf berlin-loves-wcs.de. Sie wurden sinngemäß übernommen und können vom aktuellen Original abweichen.</p>
    <p class="impd">Ausgelesen: Dezember 2026</p>
    <h3>Mit KI erstellt</h3><p>Die gesamte Anwendung wurde mit Hilfe von KI erstellt, sowohl der Code als auch die Grafiken.</p>
+   <p class="impd" style="background:#fff;margin-top:14px">Version: §VERSION§</p>
   </div></div>`;
   h+=backBtn("go('start')");
   return h;};

@@ -1,3 +1,9 @@
+import datetime as _dt
+try:
+    from zoneinfo import ZoneInfo as _Z; _now=_dt.datetime.now(_Z("Europe/Berlin"))
+except Exception:
+    _now=_dt.datetime.now()
+VERSION=_now.strftime("%d.%m.%Y %H:%M")
 import json
 import os
 ROOT=os.path.dirname(os.path.abspath(__file__))
@@ -107,7 +113,7 @@ button{font-family:"Lilita One",system-ui;cursor:pointer;color:#111}
 .hit.pressed .ring,.hit:active .ring{opacity:1}
 .hit.pressed{background:transparent}
 .pill:active,.mini:active,.round:active,.card:active,.row-sel:active,.toolbar button:active{outline:6px solid #ffd23f;outline-offset:2px}
-:focus-visible{outline:4px solid #5ec2ff;outline-offset:2px}
+:focus-visible{outline:4px solid #5ec2ff;outline-offset:2px}.ver{position:absolute;left:10px;top:8px;font-family:"DM Sans",system-ui;font-weight:700;font-size:10px;color:#111;opacity:.45;pointer-events:none}
 .infobtn{position:absolute;right:16px;top:786px;width:28px;height:28px;border-radius:50%;border:2.5px solid #111;background:#fff;font-family:"Lilita One",system-ui;font-size:16px;line-height:1;padding:0;box-shadow:2px 3px 0 #111;opacity:.85;display:flex;align-items:center;justify-content:center}
 .infobtn:active{transform:translate(2px,3px);box-shadow:0 0 0 #111}
 .imp{position:absolute;left:20px;right:20px;top:92px;max-height:712px;display:flex;flex-direction:column}
@@ -162,5 +168,6 @@ new_save="""async function deliverImg(b){const f=new File([b],"wcs-levelcheck.pn
   const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="wcs-levelcheck.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);toast("Gespeichert!");}"""
 assert old_dl in web and old_save in web
 web=web.replace(old_dl,"").replace(old_save,new_save)
-open(os.path.join(ROOT,"index.html"),"w",encoding="utf-8").write(web)
+open(os.path.join(ROOT,"index.html"),"w",encoding="utf-8").write(web.replace("§VERSION§",VERSION))
 print("web",len(web))
+

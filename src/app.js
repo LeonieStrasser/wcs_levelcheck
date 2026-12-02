@@ -49,6 +49,8 @@ for(const k in A.rooms)for(const it of A.rooms[k].items){it.rim=it.rim.replace(S
   if(PULSE)it.rim=it.rim.replace('<feGaussianBlur in="d2" stdDeviation="7" result="b"/>','<feGaussianBlur in="d2" stdDeviation="7" result="b"><animate attributeName="stdDeviation" values="5;10;5" dur="1.8s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></feGaussianBlur>')
     .replace('flood-opacity=".95" result="gf"/>','flood-opacity=".95" result="gf"><animate attributeName="flood-opacity" values=".6;1;.6" dur="1.8s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></feFlood>');}
 const START_NOLABEL=A.start.replace(/<g transform="translate\(100 218\)">.*?<\/g>/,"").replace(/<g transform="translate\(300 212\)">.*?<\/g>/,"");
+// Samsung Internet färbt Seiten im Dunkelmodus eigenmächtig um; das lässt sich nur in den Browser-Einstellungen abstellen
+const SAMSUNG_DARK=/SamsungBrowser/i.test(navigator.userAgent)&&!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
 SCREENS.start=()=>{const B=st.bubble;
   let h=svg(B?fxStartArt(START_NOLABEL)+`<g class="bubo"><g class="bubw">${bubbleSVG(B)}</g></g>`:fxStartArt(A.start));
   h+=`<div class="hit" style="left:20px;top:250px;width:150px;height:420px" onclick="st.bubble='leader';render()"></div>`;
@@ -59,6 +61,7 @@ SCREENS.start=()=>{const B=st.bubble;
   h+=`<button class="mini" style="left:77px;top:782px;background:#ff7eb6" onclick="go('wallView')">WALL OF WESTIE ANSEHEN</button>`;
   h+=`<div class="foot dark">INOFFIZIELLER SELBSTTEST · NACH BERLIN LOVES WCS</div>`;
   h+=`<button class="infobtn" onclick="go('impressum')" aria-label="Impressum und Hinweise">i</button>`;
+  if(SAMSUNG_DARK&&!st.samsungOk)h+=dialog("Farben sehen komisch aus?","Samsung Internet färbt Webseiten im Dunkelmodus um. So siehst du die echten Farben: Menü ☰ → Einstellungen → Labs → „Use website dark theme“ (bzw. „Website-Dunkelmodus verwenden“) einschalten. Oder den Dunkelmodus im Browser ausschalten.",[["OK, VERSTANDEN","#ffd23f","st.samsungOk=true;render()"]]);
   return h;};
 SCREENS.level=()=>{const L=st.role==="leader";
   let s=`<rect width="390" height="844" fill="${L?"#ffd9ea":"#d4f8d4"}"/>`;

@@ -30,7 +30,7 @@ CSS='''
    PICTURE: Mockup-Grafiken der Screens
    COLOUR and TYPE: Levelfarben pink/blau/violett/grün, Lilita One + DM Sans
    LAYOUT: fester 390x844-Screen, skaliert aufs Gerät */
-:root{color-scheme:only light}*{box-sizing:border-box}html,body{margin:0;height:100%;background:#14143a;overflow:hidden}
+:root{color-scheme:light dark}input,button,textarea,select{color-scheme:light}@media (prefers-color-scheme:dark){html,body{background:#14143a}}*{box-sizing:border-box}html,body{margin:0;height:100%;background:#14143a;overflow:hidden}
 body{display:flex;align-items:center;justify-content:center;font-family:"DM Sans",system-ui,sans-serif}
 #wrap{position:relative;overflow:hidden}
 #app{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;overflow:hidden;background:#fff4d6;color:#111}
@@ -133,7 +133,7 @@ button{font-family:"Lilita One",system-ui;cursor:pointer;color:#111}
 
 '''
 html=f'''<!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light"><meta name="supported-color-schemes" content="light">
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
 <title>WCS Levelcheck</title>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=DM+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>{CSS}</style></head><body>
@@ -156,10 +156,10 @@ print(len(html))
 import os
 web=html
 old_dl='let DL=null;try{window.claude&&claude.use("downloads").then(d=>DL=d).catch(()=>{});}catch(e){}'
-old_save='''  c.toBlob(async b=>{if(!DL){toast("Speichern ist hier nicht verfügbar");return;}try{await DL.save({filename:"wcs-levelcheck.png",data:b});toast("Gespeichert!");}catch(e){toast(e&&e.code==="declined"?"Nicht gespeichert":"Speichern ist hier nicht verfügbar");}},"image/png");};'''
-new_save='''  c.toBlob(async b=>{if(!b){toast("Bild konnte nicht erstellt werden");return;}const f=new File([b],"wcs-levelcheck.png",{type:"image/png"});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"WCS Levelcheck"});return;}catch(e){if(e&&e.name==="AbortError")return;}}
-    const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="wcs-levelcheck.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);toast("Gespeichert!");},"image/png");};'''
+old_save="""async function deliverImg(b){if(!DL){toast("Speichern ist hier nicht verfügbar");return;}try{await DL.save({filename:"wcs-levelcheck.png",data:b});toast("Gespeichert!");}catch(e){toast(e&&e.code==="declined"?"Nicht gespeichert":"Speichern ist hier nicht verfügbar");}}"""
+new_save="""async function deliverImg(b){const f=new File([b],"wcs-levelcheck.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"WCS Levelcheck"});unbusy();return;}catch(e){if(e&&e.name==="AbortError"){unbusy();return;}}}
+  const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="wcs-levelcheck.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);toast("Gespeichert!");}"""
 assert old_dl in web and old_save in web
 web=web.replace(old_dl,"").replace(old_save,new_save)
 open(os.path.join(ROOT,"index.html"),"w",encoding="utf-8").write(web)

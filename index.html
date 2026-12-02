@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light"><meta name="supported-color-schemes" content="light">
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
 <title>WCS Levelcheck</title>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=DM+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -8,7 +8,7 @@
    PICTURE: Mockup-Grafiken der Screens
    COLOUR and TYPE: Levelfarben pink/blau/violett/grün, Lilita One + DM Sans
    LAYOUT: fester 390x844-Screen, skaliert aufs Gerät */
-:root{color-scheme:only light}*{box-sizing:border-box}html,body{margin:0;height:100%;background:#14143a;overflow:hidden}
+:root{color-scheme:light dark}input,button,textarea,select{color-scheme:light}@media (prefers-color-scheme:dark){html,body{background:#14143a}}*{box-sizing:border-box}html,body{margin:0;height:100%;background:#14143a;overflow:hidden}
 body{display:flex;align-items:center;justify-content:center;font-family:"DM Sans",system-ui,sans-serif}
 #wrap{position:relative;overflow:hidden}
 #app{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;overflow:hidden;background:#fff4d6;color:#111}
@@ -225,7 +225,7 @@ const st={screen:"start",role:null,level:null,answers:{},theme:null,qi:0,evalIdx
   sticker:null, quizzesDone:0, stickerQuiz:-1, stickerShareFlag:false, from:null,
   bubble:null, dialog:null, share:{kind:null,sel:null,style:0}, wallDraft:{name:"",idx:2}, toast:null};
 const $app=()=>document.getElementById("app");
-const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 function key(){return st.level===4?"4":st.level+(st.role==="leader"?"L":"F");}
 function sections(){return CONTENT[key()];}
 function sec(t){return sections().find(s=>s.t===t);}
@@ -237,7 +237,7 @@ function evalTheme(t){const s=sec(t),mx=maxOf(s),A=ans(t);const keys=s.items.map
   const base=keys.length?keys:s.items.map((_,i)=>i);const hit=base.filter(i=>A[i]===mx).length;
   const gold=A.every((v,i)=>v===mx)&&A.length===s.items.length;return{keys,base,hit,award:hit===base.length,gold};}
 function pct(t){const s=sec(t),mx=maxOf(s),A=ans(t);let a=0;s.items.forEach((_,i)=>a+=(A[i]||0));return Math.round(100*a/(mx*s.items.length));}
-function go(screen,extra){Object.assign(st,extra||{});st.screen=screen;st.dialog=null;render();window.scrollTo(0,0);}
+function go(screen,extra){if(st.screen==="wall"&&screen!=="wall"&&screen!=="stickerShare")st.stickerShareFlag=false;Object.assign(st,extra||{});st.screen=screen;st.dialog=null;render();window.scrollTo(0,0);}
 function resetAll(){Object.assign(st,{role:null,level:null,answers:{},theme:null,qi:0,evalIdx:0,bubble:null,share:{kind:null,sel:null,style:0},stickerShareFlag:false,celeb:{}});FX.barTarget=FX.barShow=null;go("start");}
 // ---------- SVG-Helfer ----------
 const W=390,H=844;
@@ -351,9 +351,10 @@ SCREENS.quiz=()=>{const s=sec(st.theme),it=s.items[st.qi],labels=SC[s.scale],A_=
   setTimeout(()=>{document.querySelectorAll("#qsvg [data-ans]").forEach(g_=>g_.addEventListener("click",ev=>answer(+g_.dataset.ans,ev)));},0);
   return h;};
 let ANSWER_LOCK=false;
-function answer(v,ev){if(ANSWER_LOCK)return;ANSWER_LOCK=true;const t=st.theme,q=st.qi,s=sec(t);ans(t)[q]=v;
+function answer(v,ev){if(ANSWER_LOCK)return;ANSWER_LOCK=true;const t=st.theme,q=st.qi,s=sec(t);const wasDone=themeDone(t);ans(t)[q]=v;
   if(ev){const {a,s:sc}=appScale();st.fxTap={v,theme:t,qi:q,x:(ev.clientX-a.left)/sc,y:(ev.clientY-a.top)/sc,max:v===maxOf(s)};}render();
   setTimeout(()=>{ANSWER_LOCK=false;if(st.screen!=="quiz"||st.theme!==t||st.qi!==q)return;
+    if(wasDone){if(q<s.items.length-1){st.qi=q+1;render();}else go("room");return;}
     const A_=ans(t);let nx=-1;for(let k=q+1;k<s.items.length;k++)if(A_[k]==null){nx=k;break;}
     if(nx<0&&q<s.items.length-1&&!themeDone(t))nx=q+1;
     if(nx<0){for(let k=0;k<s.items.length;k++)if(A_[k]==null){nx=k;break;}}
@@ -512,12 +513,17 @@ SCREENS.shareStyle=()=>{const nm=styleNames();const k=st.share.kind;const title=
 function stickerShareSVG(){const s=st.sticker;return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" viewBox="0 0 400 500">${A.defs}<rect width="400" height="500" fill="#14143a"/>${A.sky.replace(/<rect width="390" height="844"[^>]*>/,"")}<text x="200" y="70" text-anchor="middle" font-family="Lilita One" font-size="40" fill="#fff">VEREWIGT!</text><text x="200" y="98" text-anchor="middle" font-family="DM Sans" font-weight="800" font-size="12" letter-spacing="2" fill="#ffd23f">ICH BIN AUF DER WALL OF WESTIE</text><g transform="translate(200 270) rotate(-6) scale(2.3)">${stickerSVG(s.idx,s.name,s.role,s.lvl)}</g><text x="200" y="460" text-anchor="middle" font-family="Lilita One" font-size="18" letter-spacing="2" fill="#fff">WEST COAST SWING</text><text x="200" y="488" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="10" letter-spacing="1" fill="#fff" opacity=".6">WCS LEVELCHECK · INOFFIZIELLER SELBSTTEST</text></svg>`;}
 SCREENS.stickerShare=()=>svg(A.sky)+backBtn("go('shareMenu')")+`<div class="hdr">STICKER TEILEN<small>DEIN BILD</small></div><div class="bigthumb">${stickerShareSVG().replace('width="400" height="500"','width="300" height="375"')}</div><div style="position:absolute;left:45px;top:690px;width:300px">${btn("SPEICHERN","big pink","saveImg(stickerShareSVG())")}</div><div class="tiny dark" style="top:776px">Das Bild landet in deinen Downloads, bereit zum Teilen.</div>`;
 
-function saveImg(svgStr){const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=1080;c.height=1350;c.getContext("2d").drawImage(img,0,0,1080,1350);
-  c.toBlob(async b=>{if(!b){toast("Bild konnte nicht erstellt werden");return;}const f=new File([b],"wcs-levelcheck.png",{type:"image/png"});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"WCS Levelcheck"});return;}catch(e){if(e&&e.name==="AbortError")return;}}
-    const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="wcs-levelcheck.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);toast("Gespeichert!");},"image/png");};
-  img.onerror=()=>toast("Bild konnte nicht erstellt werden");img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svgStr);}
-function toast(t){st.toast=t;render();setTimeout(()=>{st.toast=null;render();},1600);}
+// Bild vorab erzeugen (beim Öffnen des Screens), damit Speichern/Teilen sofort im Tipp passiert
+const _blobs=new Map();
+function makeBlob(svgStr){if(_blobs.has(svgStr))return _blobs.get(svgStr);
+  const p=new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=1080;c.height=1350;c.getContext("2d").drawImage(img,0,0,1080,1350);c.toBlob(b=>b?res(b):rej(new Error("blob")),"image/png");};img.onerror=()=>rej(new Error("img"));img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svgStr);});
+  p.catch(()=>_blobs.delete(svgStr));_blobs.set(svgStr,p);if(_blobs.size>6)_blobs.delete(_blobs.keys().next().value);return p;}
+async function deliverImg(b){const f=new File([b],"wcs-levelcheck.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"WCS Levelcheck"});unbusy();return;}catch(e){if(e&&e.name==="AbortError"){unbusy();return;}}}
+  const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="wcs-levelcheck.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);toast("Gespeichert!");}
+function saveImg(svgStr){makeBlob(svgStr).then(deliverImg).catch(()=>toast("Bild konnte nicht erstellt werden"));}
+function unbusy(){document.querySelectorAll("#app .hit[data-busy]").forEach(e=>{delete e.dataset.busy;e.classList.remove("pressed");});}
+function toast(t){unbusy();document.querySelectorAll("#app .toast.tmp").forEach(e=>e.remove());const d=document.createElement("div");d.className="toast tmp";d.textContent=t;$app().appendChild(d);setTimeout(()=>d.remove(),1600);}
 // ---------- VFX: Funken an fertigen Themen ----------
 const VFX={raf:0,parts:[],emit:[]};
 const REDUCED=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -688,7 +694,7 @@ SCREENS.shareSelect=()=>{const it=shareItems(),L4=st.level===4;if(st.share.sel==
   S+=svgPill("WEITER",45,700,300,60,"#7be07b",26)+"</svg>";
   return tpl(S)+hits+hit(16,38,47,48,"go('shareMenu')","Zurück",1)+hit(45,700,305,66,"go('shareStyle')","Weiter");};
 // ---- Stil-Auswahl
-function thumbSVG(inner,x,y,s,sel,label,i){const w=400*s,h=500*s;let o="";
+function thumbSVG(inner,x,y,s,sel,label,i){const w=400*s,h=500*s;let o="";inner=inner.replace(/id="cf([^"]+)"/g,`id="cf$1_t${i}"`).replace(/url\(#cf([^)]+)\)/g,`url(#cf$1_t${i})`);
   if(sel)o+=`<rect x="${x-8}" y="${y-8}" width="${w+16}" height="${h+16}" rx="24" fill="#ffd23f" opacity=".5" filter="url(#neon)"/>`;
   o+=`<rect x="${x+4}" y="${y+5}" width="${w}" height="${h}" rx="16" fill="#111"/><clipPath id="tc${i}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16"/></clipPath><g clip-path="url(#tc${i})"><g transform="translate(${x} ${y}) scale(${s})">${inner}</g></g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="none" stroke="${sel?"#ffd23f":"#111"}" stroke-width="${sel?5:4}"/>`;
   if(sel)o+=checkMark(x+w-6,y+6);
@@ -821,9 +827,11 @@ function wrapTag(t,needle,open){const i=t.indexOf(needle);if(i<0)return t;const 
 // Glanzstreifen über ein Element (Medaille, Werkzeug, Badge)
 function fxShine(el,delay,repeat,box){if(REDUCED||!el||!el.isConnected)return;let bb=box;if(!bb){try{bb=el.getBBox();}catch(e){return;}}if(!bb.width)return;
   const id="shc"+(++FX.n);const g_=document.createElementNS(SVGNS,"g");g_.setAttribute("pointer-events","none");
-  g_.innerHTML=`<clipPath id="${id}"><ellipse cx="${bb.x+bb.width/2}" cy="${bb.y+bb.height/2}" rx="${bb.width*.47}" ry="${bb.height*.47}"/></clipPath><g clip-path="url(#${id})"><g class="mv"><rect x="${bb.x-bb.width*.55}" y="${bb.y-bb.height*.2}" width="${bb.width*.2}" height="${bb.height*1.4}" fill="#fff" opacity=".55" transform="skewX(-22)"/></g></g>`;
+  const bw=Math.max(bb.width,bb.height)*.22,hh=bb.height*1.5,x0=bb.x-bw*1.5,cy=bb.y+bb.height/2,dist=bb.width+bw*3;
+  // Band liegt um (0|0), Schräge damit um seine eigene Mitte; die Bewegung kommt per Animation dazu
+  g_.innerHTML=`<clipPath id="${id}"><ellipse cx="${bb.x+bb.width/2}" cy="${cy}" rx="${bb.width*.47}" ry="${bb.height*.47}"/></clipPath><g clip-path="url(#${id})"><g transform="translate(${x0} ${cy})"><g class="mv"><rect x="${-bw/2}" y="${-hh/2}" width="${bw}" height="${hh}" fill="#fff" opacity=".55" transform="skewX(-20)"/></g></g></g>`;
   el.appendChild(g_);const mv=g_.querySelector(".mv");
-  fxAnim(mv,[{transform:"translateX(0)"},{transform:`translateX(${bb.width*1.9}px)`,offset:.35},{transform:`translateX(${bb.width*1.9}px)`}],{duration:repeat?3200:1500,delay:delay||0,iterations:repeat?Infinity:1,easing:"ease-in-out"});}
+  fxAnim(mv,[{transform:"translateX(0)"},{transform:`translateX(${dist}px)`,offset:repeat?.45:1},{transform:`translateX(${dist}px)`}],{duration:repeat?2600:1100,delay:delay||0,iterations:repeat?Infinity:1,easing:"linear"});}
 // ---------- Fortschrittsbalken ----------
 function fxBar(){const f=[...document.querySelectorAll(".pbf")];if(!f.length)return;const cur=+f[0].dataset.f;
   if(FX.barTarget==null||REDUCED){FX.barTarget=FX.barShow=cur;return;}
@@ -847,6 +855,7 @@ function fxSig(){const s=st.screen;return s+"|"+(s==="evalTheme"?st.evalIdx:s===
 function afterRender(){fxInit();const scr=st.screen,sig=fxSig(),changed=FX.prevScreen!==scr,sc=FX.prevSig!==sig;const prev=FX.prevScreen;FX.prevScreen=scr;FX.prevSig=sig;
   if(changed){FXL.parts=FXL.parts.filter(p=>p.t==="flash");}
   if(changed&&!REDUCED&&$app().animate&&prev!=null)$app().animate([{opacity:0,translate:"0 12px"},{opacity:1,translate:"0 0"}],{duration:230,easing:"cubic-bezier(.2,.8,.2,1)"});
+  try{if(scr==="shareStyle")makeBlob(shareSVG(st.share.style));else if(scr==="stickerShare"&&st.sticker)makeBlob(stickerShareSVG());}catch(e){}
   fxBar();const h=FXH[scr];if(h)try{h(sc,changed,prev);}catch(e){console.error(e);}}
 // ---- Quiz: Antwort-Funken + Federn
 FXH.quiz=(sc)=>{const T=st.fxTap;st.fxTap=null;

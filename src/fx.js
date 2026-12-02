@@ -52,9 +52,11 @@ function wrapTag(t,needle,open){const i=t.indexOf(needle);if(i<0)return t;const 
 // Glanzstreifen über ein Element (Medaille, Werkzeug, Badge)
 function fxShine(el,delay,repeat,box){if(REDUCED||!el||!el.isConnected)return;let bb=box;if(!bb){try{bb=el.getBBox();}catch(e){return;}}if(!bb.width)return;
   const id="shc"+(++FX.n);const g_=document.createElementNS(SVGNS,"g");g_.setAttribute("pointer-events","none");
-  g_.innerHTML=`<clipPath id="${id}"><ellipse cx="${bb.x+bb.width/2}" cy="${bb.y+bb.height/2}" rx="${bb.width*.47}" ry="${bb.height*.47}"/></clipPath><g clip-path="url(#${id})"><g class="mv"><rect x="${bb.x-bb.width*.55}" y="${bb.y-bb.height*.2}" width="${bb.width*.2}" height="${bb.height*1.4}" fill="#fff" opacity=".55" transform="skewX(-22)"/></g></g>`;
+  const bw=Math.max(bb.width,bb.height)*.22,hh=bb.height*1.5,x0=bb.x-bw*1.5,cy=bb.y+bb.height/2,dist=bb.width+bw*3;
+  // Band liegt um (0|0), Schräge damit um seine eigene Mitte; die Bewegung kommt per Animation dazu
+  g_.innerHTML=`<clipPath id="${id}"><ellipse cx="${bb.x+bb.width/2}" cy="${cy}" rx="${bb.width*.47}" ry="${bb.height*.47}"/></clipPath><g clip-path="url(#${id})"><g transform="translate(${x0} ${cy})"><g class="mv"><rect x="${-bw/2}" y="${-hh/2}" width="${bw}" height="${hh}" fill="#fff" opacity=".55" transform="skewX(-20)"/></g></g></g>`;
   el.appendChild(g_);const mv=g_.querySelector(".mv");
-  fxAnim(mv,[{transform:"translateX(0)"},{transform:`translateX(${bb.width*1.9}px)`,offset:.35},{transform:`translateX(${bb.width*1.9}px)`}],{duration:repeat?3200:1500,delay:delay||0,iterations:repeat?Infinity:1,easing:"ease-in-out"});}
+  fxAnim(mv,[{transform:"translateX(0)"},{transform:`translateX(${dist}px)`,offset:repeat?.45:1},{transform:`translateX(${dist}px)`}],{duration:repeat?2600:1100,delay:delay||0,iterations:repeat?Infinity:1,easing:"linear"});}
 // ---------- Fortschrittsbalken ----------
 function fxBar(){const f=[...document.querySelectorAll(".pbf")];if(!f.length)return;const cur=+f[0].dataset.f;
   if(FX.barTarget==null||REDUCED){FX.barTarget=FX.barShow=cur;return;}
@@ -78,6 +80,7 @@ function fxSig(){const s=st.screen;return s+"|"+(s==="evalTheme"?st.evalIdx:s===
 function afterRender(){fxInit();const scr=st.screen,sig=fxSig(),changed=FX.prevScreen!==scr,sc=FX.prevSig!==sig;const prev=FX.prevScreen;FX.prevScreen=scr;FX.prevSig=sig;
   if(changed){FXL.parts=FXL.parts.filter(p=>p.t==="flash");}
   if(changed&&!REDUCED&&$app().animate&&prev!=null)$app().animate([{opacity:0,translate:"0 12px"},{opacity:1,translate:"0 0"}],{duration:230,easing:"cubic-bezier(.2,.8,.2,1)"});
+  try{if(scr==="shareStyle")makeBlob(shareSVG(st.share.style));else if(scr==="stickerShare"&&st.sticker)makeBlob(stickerShareSVG());}catch(e){}
   fxBar();const h=FXH[scr];if(h)try{h(sc,changed,prev);}catch(e){console.error(e);}}
 // ---- Quiz: Antwort-Funken + Federn
 FXH.quiz=(sc)=>{const T=st.fxTap;st.fxTap=null;

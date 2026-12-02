@@ -122,7 +122,7 @@ SCREENS.shareSelect=()=>{const it=shareItems(),L4=st.level===4;if(st.share.sel==
   S+=svgPill("WEITER",45,700,300,60,"#7be07b",26)+"</svg>";
   return tpl(S)+hits+hit(16,38,47,48,"go('shareMenu')","Zurück",1)+hit(45,700,305,66,"go('shareStyle')","Weiter");};
 // ---- Stil-Auswahl
-function thumbSVG(inner,x,y,s,sel,label,i){const w=400*s,h=500*s;let o="";
+function thumbSVG(inner,x,y,s,sel,label,i){const w=400*s,h=500*s;let o="";inner=inner.replace(/id="cf([^"]+)"/g,`id="cf$1_t${i}"`).replace(/url\(#cf([^)]+)\)/g,`url(#cf$1_t${i})`);
   if(sel)o+=`<rect x="${x-8}" y="${y-8}" width="${w+16}" height="${h+16}" rx="24" fill="#ffd23f" opacity=".5" filter="url(#neon)"/>`;
   o+=`<rect x="${x+4}" y="${y+5}" width="${w}" height="${h}" rx="16" fill="#111"/><clipPath id="tc${i}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16"/></clipPath><g clip-path="url(#tc${i})"><g transform="translate(${x} ${y}) scale(${s})">${inner}</g></g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="none" stroke="${sel?"#ffd23f":"#111"}" stroke-width="${sel?5:4}"/>`;
   if(sel)o+=checkMark(x+w-6,y+6);

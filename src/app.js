@@ -5,7 +5,7 @@ const st={screen:"start",role:null,level:null,answers:{},theme:null,qi:0,evalIdx
   sticker:null, quizzesDone:0, stickerQuiz:-1, stickerShareFlag:false, from:null,
   bubble:null, dialog:null, share:{kind:null,sel:null,style:0}, wallDraft:{name:"",idx:2}, toast:null};
 const $app=()=>document.getElementById("app");
-const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 function key(){return st.level===4?"4":st.level+(st.role==="leader"?"L":"F");}
 function sections(){return CONTENT[key()];}
 function sec(t){return sections().find(s=>s.t===t);}
@@ -17,7 +17,7 @@ function evalTheme(t){const s=sec(t),mx=maxOf(s),A=ans(t);const keys=s.items.map
   const base=keys.length?keys:s.items.map((_,i)=>i);const hit=base.filter(i=>A[i]===mx).length;
   const gold=A.every((v,i)=>v===mx)&&A.length===s.items.length;return{keys,base,hit,award:hit===base.length,gold};}
 function pct(t){const s=sec(t),mx=maxOf(s),A=ans(t);let a=0;s.items.forEach((_,i)=>a+=(A[i]||0));return Math.round(100*a/(mx*s.items.length));}
-function go(screen,extra){Object.assign(st,extra||{});st.screen=screen;st.dialog=null;render();window.scrollTo(0,0);}
+function go(screen,extra){if(st.screen==="wall"&&screen!=="wall"&&screen!=="stickerShare")st.stickerShareFlag=false;Object.assign(st,extra||{});st.screen=screen;st.dialog=null;render();window.scrollTo(0,0);}
 function resetAll(){Object.assign(st,{role:null,level:null,answers:{},theme:null,qi:0,evalIdx:0,bubble:null,share:{kind:null,sel:null,style:0},stickerShareFlag:false,celeb:{}});FX.barTarget=FX.barShow=null;go("start");}
 // ---------- SVG-Helfer ----------
 const W=390,H=844;
@@ -131,9 +131,10 @@ SCREENS.quiz=()=>{const s=sec(st.theme),it=s.items[st.qi],labels=SC[s.scale],A_=
   setTimeout(()=>{document.querySelectorAll("#qsvg [data-ans]").forEach(g_=>g_.addEventListener("click",ev=>answer(+g_.dataset.ans,ev)));},0);
   return h;};
 let ANSWER_LOCK=false;
-function answer(v,ev){if(ANSWER_LOCK)return;ANSWER_LOCK=true;const t=st.theme,q=st.qi,s=sec(t);ans(t)[q]=v;
+function answer(v,ev){if(ANSWER_LOCK)return;ANSWER_LOCK=true;const t=st.theme,q=st.qi,s=sec(t);const wasDone=themeDone(t);ans(t)[q]=v;
   if(ev){const {a,s:sc}=appScale();st.fxTap={v,theme:t,qi:q,x:(ev.clientX-a.left)/sc,y:(ev.clientY-a.top)/sc,max:v===maxOf(s)};}render();
   setTimeout(()=>{ANSWER_LOCK=false;if(st.screen!=="quiz"||st.theme!==t||st.qi!==q)return;
+    if(wasDone){if(q<s.items.length-1){st.qi=q+1;render();}else go("room");return;}
     const A_=ans(t);let nx=-1;for(let k=q+1;k<s.items.length;k++)if(A_[k]==null){nx=k;break;}
     if(nx<0&&q<s.items.length-1&&!themeDone(t))nx=q+1;
     if(nx<0){for(let k=0;k<s.items.length;k++)if(A_[k]==null){nx=k;break;}}
@@ -292,10 +293,15 @@ SCREENS.shareStyle=()=>{const nm=styleNames();const k=st.share.kind;const title=
 function stickerShareSVG(){const s=st.sticker;return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" viewBox="0 0 400 500">${A.defs}<rect width="400" height="500" fill="#14143a"/>${A.sky.replace(/<rect width="390" height="844"[^>]*>/,"")}<text x="200" y="70" text-anchor="middle" font-family="Lilita One" font-size="40" fill="#fff">VEREWIGT!</text><text x="200" y="98" text-anchor="middle" font-family="DM Sans" font-weight="800" font-size="12" letter-spacing="2" fill="#ffd23f">ICH BIN AUF DER WALL OF WESTIE</text><g transform="translate(200 270) rotate(-6) scale(2.3)">${stickerSVG(s.idx,s.name,s.role,s.lvl)}</g><text x="200" y="460" text-anchor="middle" font-family="Lilita One" font-size="18" letter-spacing="2" fill="#fff">WEST COAST SWING</text><text x="200" y="488" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="10" letter-spacing="1" fill="#fff" opacity=".6">WCS LEVELCHECK · INOFFIZIELLER SELBSTTEST</text></svg>`;}
 SCREENS.stickerShare=()=>svg(A.sky)+backBtn("go('shareMenu')")+`<div class="hdr">STICKER TEILEN<small>DEIN BILD</small></div><div class="bigthumb">${stickerShareSVG().replace('width="400" height="500"','width="300" height="375"')}</div><div style="position:absolute;left:45px;top:690px;width:300px">${btn("SPEICHERN","big pink","saveImg(stickerShareSVG())")}</div><div class="tiny dark" style="top:776px">Das Bild landet in deinen Downloads, bereit zum Teilen.</div>`;
 let DL=null;try{window.claude&&claude.use("downloads").then(d=>DL=d).catch(()=>{});}catch(e){}
-function saveImg(svgStr){const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=1080;c.height=1350;c.getContext("2d").drawImage(img,0,0,1080,1350);
-  c.toBlob(async b=>{if(!DL){toast("Speichern ist hier nicht verfügbar");return;}try{await DL.save({filename:"wcs-levelcheck.png",data:b});toast("Gespeichert!");}catch(e){toast(e&&e.code==="declined"?"Nicht gespeichert":"Speichern ist hier nicht verfügbar");}},"image/png");};
-  img.onerror=()=>toast("Bild konnte nicht erstellt werden");img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svgStr);}
-function toast(t){st.toast=t;render();setTimeout(()=>{st.toast=null;render();},1600);}
+// Bild vorab erzeugen (beim Öffnen des Screens), damit Speichern/Teilen sofort im Tipp passiert
+const _blobs=new Map();
+function makeBlob(svgStr){if(_blobs.has(svgStr))return _blobs.get(svgStr);
+  const p=new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=1080;c.height=1350;c.getContext("2d").drawImage(img,0,0,1080,1350);c.toBlob(b=>b?res(b):rej(new Error("blob")),"image/png");};img.onerror=()=>rej(new Error("img"));img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svgStr);});
+  p.catch(()=>_blobs.delete(svgStr));_blobs.set(svgStr,p);if(_blobs.size>6)_blobs.delete(_blobs.keys().next().value);return p;}
+async function deliverImg(b){if(!DL){toast("Speichern ist hier nicht verfügbar");return;}try{await DL.save({filename:"wcs-levelcheck.png",data:b});toast("Gespeichert!");}catch(e){toast(e&&e.code==="declined"?"Nicht gespeichert":"Speichern ist hier nicht verfügbar");}}
+function saveImg(svgStr){makeBlob(svgStr).then(deliverImg).catch(()=>toast("Bild konnte nicht erstellt werden"));}
+function unbusy(){document.querySelectorAll("#app .hit[data-busy]").forEach(e=>{delete e.dataset.busy;e.classList.remove("pressed");});}
+function toast(t){unbusy();document.querySelectorAll("#app .toast.tmp").forEach(e=>e.remove());const d=document.createElement("div");d.className="toast tmp";d.textContent=t;$app().appendChild(d);setTimeout(()=>d.remove(),1600);}
 // ---------- VFX: Funken an fertigen Themen ----------
 const VFX={raf:0,parts:[],emit:[]};
 const REDUCED=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;

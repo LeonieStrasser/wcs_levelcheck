@@ -25,6 +25,7 @@ Eine einzige statische Seite, gehostet auf Netlify (wcs-levelcheck.netlify.app),
 - Kommunikation mit der Nutzerin auf Deutsch, kurz und gut lesbar.
 
 ## Offene Punkte
+- Samsung Internet färbt die Seite im Dunkelmodus um (Vektorgrafik/SVG und Bilder werden verfälscht, nur direkt gezeichnete Canvas-Flächen bleiben korrekt; der Browser meldet den Dunkelmodus NICHT, er ist also nicht erkennbar). Testseite: darktest.html. Falls es später nicht gelöst wird (z. B. über die installierbare Web-App): einen einmaligen Hinweis für ALLE Samsung-Internet-Nutzer einbauen („Falls die Farben komisch aussehen …“). Erst mit der Nutzerin absprechen.
 - Gemeinsame Wall of Westie (Datenbank, Moderation)
 - Schriften selbst hosten (Datenschutz)
 - Erlaubnis und Originaltexte von Berlin loves WCS

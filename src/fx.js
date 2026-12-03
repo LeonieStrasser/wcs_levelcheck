@@ -196,7 +196,25 @@ function fxStartArt(t){if(_startArt.has(t))return _startArt.get(t);let o=t;
   o=wrapTag(o,'<g stroke-linecap="round" stroke-linejoin="round">','<g class="fig">');
   o=wrapTag(o,'<g stroke-linecap="round" stroke-linejoin="round" transform="translate(390 0) scale(-1 1)">','<g class="fig fig2">');
   o=wrapTag(o,'<g transform="translate(100 218)">','<g class="bubw">');o=wrapTag(o,'<g transform="translate(300 212)">','<g class="bubw bubw2">');
+  if(typeof FIGS!=="undefined")o=swapFigs(o);
   _startArt.set(t,o);return o;}
+// Gezeichnete Figuren (Bild-Teilsets) statt der Vektorfiguren: Körper atmet, Kopf nickt, Hände oben drauf
+function figImg(p){return `<image href="${p.uri}" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"/>`;}
+function swapFigs(o){const hasL=o.includes('<g class="fig">'),hasF=o.includes('<g class="fig fig2">');
+  if(hasL!==hasF)return swapSolo(o,hasL);let pos=-1;
+  for(const tag of ['<g class="fig">','<g class="fig fig2">']){const i=o.indexOf(tag);if(i<0)continue;const e=gEnd(o,i);if(e<0)continue;o=o.slice(0,i)+o.slice(e);if(pos<0||i<pos)pos=i;}
+  if(pos<0)return o;const F=FIGS;
+  for(const c of ['<circle cx="190" cy="468" r="10" fill="#c98d62" stroke="#111" stroke-width="3"/>','<circle cx="200" cy="468" r="10" fill="#f2b88f" stroke="#111" stroke-width="3"/>']){const k=o.indexOf(c);if(k>=0){o=o.slice(0,k)+o.slice(k+c.length);if(k<pos)pos-=c.length;}}
+  const g=`<g transform="translate(49.5 345.9) scale(0.41)">`+
+    `<g class="fig">${figImg(F.leaderBody)}<g class="head">${figImg(F.leaderHead)}</g></g>`+
+    `<g class="fig fig2">${figImg(F.followerBody)}<g class="head">${figImg(F.followerHead)}</g></g>`+
+    figImg(F.hands)+`</g>`;
+  return o.slice(0,pos)+g+o.slice(pos);}
+// Zimmer: nur eine Person (Leader links bzw. Follower rechts), groß angeschnitten wie vorher
+function swapSolo(o,isL){const tag=isL?'<g class="fig">':'<g class="fig fig2">';const i=o.indexOf(tag);if(i<0)return o;const e=gEnd(o,i);if(e<0)return o;
+  o=o.slice(0,i)+o.slice(e);o=o.replace(/<circle cx="(190|200)" cy="468" r="10" fill="#f2b88f" stroke="#111" stroke-width="3"\/>/g,"");const F=FIGS;const sc=0.7,tx=isL?-11:-83,ty=596;
+  const g=`<g transform="translate(${tx} ${ty}) scale(${sc})"><g class="fig${isL?"":" fig2"}">${figImg(isL?F.leaderSolo:F.followerSolo)}<g class="head">${figImg(isL?F.leaderHead:F.followerHead)}</g></g></g>`;
+  return o+g;}
 // ---- Vorlagen einmalig vorbereiten (Tür offen, Legende, Levelwahl)
 (function prepTemplates(){
   let d=MK.doorOpen;

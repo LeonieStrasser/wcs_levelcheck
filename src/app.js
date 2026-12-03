@@ -87,7 +87,7 @@ SCREENS.room=()=>{const R=A.rooms[roomKey()];let s=fxStartArt(R.bg);let hits="";
     hits+=`<div class="hit" style="left:${it.cx-75}px;top:${it.cy-85}px;width:150px;height:${st.level===4?190:170}px" onclick="openTheme('${it.t}')"></div>`;}
   s+=topbar(false);
   let h=svg(s)+`<svg class="bg" width="390" height="844" viewBox="0 0 390 844" style="pointer-events:none"><g id="vfx"></g></svg>`+hits+`<button class="round sm" style="right:14px;top:96px" onclick="st.dialog='cancel';render()">✕</button>`;
-  h+=`<div class="tiny" style="top:${st.level===4?640:110}px">Tippe ${st.level===4?"ein Werkzeug":"einen Gegenstand"} an</div>`;
+  h+=`<div class="tiny" style="top:${st.level===4?640:110}px${st.level===4?(st.role==="leader"?";left:175px;right:10px":";left:10px;right:175px"):""}">${st.level===4?'<span class="tinyp">Tippe ein Werkzeug an</span>':"Tippe einen Gegenstand an"}</div>`;
   if(st.dialog==="cancel") h+=dialog("Wirklich abbrechen?","Deine Antworten gehen verloren.",[["JA, ABBRECHEN","#ff7eb6","resetAll()"],["NEIN","#fff","st.dialog=null;render()"]]);
   return h;};
 function dialog(t,sub,btns){return `<div class="scrim dark"></div><div class="dialog"><div class="dt">${t}</div><div class="ds">${sub}</div>${btns.map(([l,c,a])=>`<button class="pill" style="background:${c}" onclick="${a}">${l}</button>`).join("")}</div>`;}

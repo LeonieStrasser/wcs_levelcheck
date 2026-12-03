@@ -11,6 +11,7 @@ Eine einzige statische Seite, gehostet auf Netlify (wcs-levelcheck.netlify.app),
   - `fit.js` – Text-Einpassung (Quiz-Titel, Antwort-Buttons, Sticker)
   - `content.js` – Quiz-Inhalte (sinngemäß nach den Checklisten, Stand Dezember 2026)
   - `assets.json`, `qtpl.json`, `mkt.json` – vorgefertigte SVG-Grafiken und Screen-Vorlagen
+  - `figs.json` – gezeichnete Figuren (Aquarell-Teilsets als WebP: Körper, Köpfe, Hände, Einzelkörper fürs Zimmer). Gemeinsames Koordinatensystem 704×731. `swapFigs`/`swapSolo` in `fx.js` ersetzen damit die alten Vektorfiguren auf Startscreen (beide + Handschlag) und im Zimmer (nur die gewählte Rolle); Körper atmen (`.fig`), Köpfe nicken (`.head`).
 - `build.py` baut daraus die fertige `index.html` im Hauptordner (eine Datei mit allem drin).
 - `index.html` = Ergebnis. **Nie direkt bearbeiten**, immer `python3 build.py` laufen lassen und beide Dateien committen.
 - `manifest.webmanifest` und `sw.js` (installierbare Web-App/PWA) werden ebenfalls von `build.py` erzeugt. **Nie direkt bearbeiten.** Die App läuft installiert im Vollbild (`display: fullscreen`). Der Service Worker lädt immer zuerst aus dem Netz, der Cache dient nur offline als Notfall; der Cache-Name enthält die Build-Version.

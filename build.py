@@ -12,6 +12,7 @@ A=open(os.path.join(SRC,"assets.json")).read().replace("</","<\\/")
 C=open(os.path.join(SRC,"content.js")).read()
 QT=open(os.path.join(SRC,"qtpl.json")).read().replace("</","<\\/")
 MKT=open(os.path.join(SRC,"mkt.json")).read().replace("</","<\\/")
+FIGS=open(os.path.join(SRC,"figs.json")).read().replace("</","<\\/")
 
 import re as _re
 def fixL3(t,dy=-8):
@@ -63,7 +64,7 @@ button{font-family:"Lilita One",system-ui;cursor:pointer;color:#111}
 .titlecard{position:absolute;left:28px;top:84px;width:330px;padding:12px 10px 10px;background:#fff;border:4px solid #111;border-radius:22px;transform:rotate(-3deg);box-shadow:6px 7px 0 #111;text-align:center}
 .titlecard .t1{font-family:"Lilita One";font-size:36px;color:#ff7eb6;-webkit-text-stroke:1.5px #111;line-height:1}.titlecard .t2{font-size:11px;font-weight:800;letter-spacing:1px}
 .rolechip{position:absolute;left:95px;top:214px;width:200px;height:38px;border:3.5px solid #111;border-radius:20px;font-family:"Lilita One";font-size:17px;display:flex;align-items:center;justify-content:center;box-shadow:4px 5px 0 #111;transform:rotate(-2deg)}
-.tiny{position:absolute;left:20px;right:20px;text-align:center;font-size:13px;font-weight:700;opacity:.8}.tiny.dark{color:#fff}
+.tiny{position:absolute;left:20px;right:20px;text-align:center;font-size:13px;font-weight:700;opacity:.8}.tinyp{display:inline-block;background:#fff4d6;border:2.5px solid #111;border-radius:14px;padding:3px 12px}.tiny.dark{color:#fff}
 .dialog{position:absolute;left:30px;right:30px;top:280px;background:#fff4d6;border:4px solid #111;border-radius:26px;padding:22px 20px;box-shadow:6px 7px 0 #111;display:grid;gap:14px;text-align:center}
 .dialog .dt{font-family:"Lilita One";font-size:28px}.dchk{display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:700;cursor:pointer}.dchk input{width:22px;height:22px;margin:0;accent-color:#ff7eb6}.dialog .ds{font-size:15px;font-weight:600}.dialog .pill{padding:6px 14px}
 .chip{position:absolute;left:20px;top:112px;width:302px;height:44px;border:3.5px solid #111;border-radius:22px;display:flex;align-items:center;gap:6px;padding:0 6px 0 10px;box-shadow:4px 5px 0 #111;font-family:"Lilita One";font-size:14px;letter-spacing:.5px}
@@ -144,7 +145,7 @@ html=f'''<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=DM+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>{CSS}</style></head><body>
 <div id="wrap"><div id="app"></div></div>
-<script>const A={A};const Q={QT};const MK={MKT};</script>
+<script>const A={A};const Q={QT};const MK={MKT};const FIGS={FIGS};</script>
 <script>{{
 {C}
 {FIT}

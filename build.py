@@ -187,7 +187,7 @@ web=web.replace("<title>WCS Levelcheck</title>","<title>WCS Levelcheck</title>\n
 web=web.replace("</body></html>",PWA_REG+"</body></html>",1)
 import json
 manifest={"name":"WCS Levelcheck","short_name":"WCS Levelcheck","description":"Finde heraus, wo du im West Coast Swing stehst.",
-  "lang":"de","start_url":"./","scope":"./","display":"standalone","orientation":"portrait",
+  "lang":"de","start_url":"./","scope":"./","display":"fullscreen","display_override":["fullscreen","standalone"],"orientation":"portrait",
   "background_color":"#14143a","theme_color":"#14143a",
   "icons":[{"src":"assets/icon/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
            {"src":"assets/icon/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},

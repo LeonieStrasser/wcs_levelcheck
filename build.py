@@ -55,7 +55,7 @@ button{font-family:"Lilita One",system-ui;cursor:pointer;color:#111}
 .round.arrow{background:#ffd23f}
 .mini{position:absolute;height:34px;padding:0 16px;border:3px solid #111;border-radius:18px;font-size:14px;letter-spacing:1px;box-shadow:3px 4px 0 #111}
 .hint{position:absolute;left:40px;top:712px;width:310px;height:54px;border:4px solid #111;border-radius:28px;background:#fff;font-family:"Lilita One";font-size:18px;display:flex;align-items:center;justify-content:center;transform:rotate(-2deg);box-shadow:5px 6px 0 #111}
-.foot{position:absolute;left:0;right:0;top:820px;text-align:center;font-size:10.5px;font-weight:700;letter-spacing:1px;opacity:.7}
+.foot{position:absolute;left:0;right:0;top:820px;text-align:center;font-size:10.5px;font-weight:700;letter-spacing:1px;opacity:.7}.imgb{position:absolute;background:none;border:0;padding:0;margin:0;cursor:pointer;transition:transform .12s}.imgb img{display:block;width:100%;height:auto;pointer-events:none}button.imgb:not(.tipb):active{transform:scale(.96)}.tipb span{position:absolute;left:0;right:0;top:51%;transform:translateY(-50%) rotate(-1.7deg);text-align:center;font-family:"Lilita One",system-ui;font-size:19px;letter-spacing:.5px;color:#331a0e;pointer-events:none}
 .scrim{position:absolute;inset:0}.scrim.dark{background:rgba(10,10,30,.6)}
 .bubble{position:absolute;width:170px;padding:16px 10px 52px;background:#fff;border:4px solid #111;border-radius:60px 70px 60px 66px;text-align:center;font-family:"Lilita One";font-size:22px;line-height:1.1;box-shadow:5px 6px 0 #111}
 .bubble b{font-size:30px;color:#ff7eb6;-webkit-text-stroke:1px #111}
@@ -152,7 +152,7 @@ html=f'''<!DOCTYPE html>
 {J}
 {S2}
 {FXJ}
-window.go=go;window.samsungOk=samsungOk;window.lvlPick=lvlPick;window.doorTurn=doorTurn;window.fxSave=fxSave;window.st=st;window.render=render;window.resetAll=resetAll;window.openTheme=openTheme;window.answer=answer;window.openWall=openWall;window.openShare=openShare;window.shareChoose=shareChoose;window.saveImg=saveImg;window.shareSVG=shareSVG;window.stickerShareSVG=stickerShareSVG;window.stick=stick;window.updSticker=updSticker;
+window.go=go;window.tipToggle=tipToggle;window.samsungOk=samsungOk;window.lvlPick=lvlPick;window.doorTurn=doorTurn;window.fxSave=fxSave;window.st=st;window.render=render;window.resetAll=resetAll;window.openTheme=openTheme;window.answer=answer;window.openWall=openWall;window.openShare=openShare;window.shareChoose=shareChoose;window.saveImg=saveImg;window.shareSVG=shareSVG;window.stickerShareSVG=stickerShareSVG;window.stick=stick;window.updSticker=updSticker;
 fit();render();
 }}</script>
 </body></html>'''

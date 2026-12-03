@@ -209,7 +209,12 @@ function swapFigs(o){const hasL=o.includes('<g class="fig">'),hasF=o.includes('<
     `<g class="fig">${figImg(F.leaderBody)}<g class="head">${figImg(F.leaderHead)}</g></g>`+
     `<g class="fig fig2">${figImg(F.followerBody)}<g class="head">${figImg(F.followerHead)}</g></g>`+
     figImg(F.hands)+`</g>`;
-  return o.slice(0,pos)+g+o.slice(pos);}
+  o=o.slice(0,pos)+g+o.slice(pos);
+  // Aquarell-Hintergrund (mit Titel) statt Vektor-Hintergrund, gemalte Sprechblasen statt LEADER/FOLLOWER-Schildern
+  if(F.bg){const k=o.indexOf('<g transform="translate(195 640) scale(1.22)');if(k>=0)o=`<image href="${F.bg.uri}" x="0" y="0" width="390" height="844" preserveAspectRatio="xMidYMid slice"/>`+o.slice(k);}
+  for(const [nd,b,x,y] of [['<g transform="translate(100 218)">',F.bubL,16,203],['<g transform="translate(300 212)">',F.bubF,219,207]]){if(!b)continue;const i=o.indexOf(nd);if(i<0)continue;const e=gEnd(o,i);if(e<0)continue;
+    o=o.slice(0,i)+`<image href="${b.uri}" x="${x}" y="${y}" width="160" height="${(160*b.h/b.w).toFixed(1)}"/>`+o.slice(e);}
+  return o;}
 // Zimmer: nur eine Person (Leader links bzw. Follower rechts), groß angeschnitten wie vorher
 function swapSolo(o,isL){const tag=isL?'<g class="fig">':'<g class="fig fig2">';const i=o.indexOf(tag);if(i<0)return o;const e=gEnd(o,i);if(e<0)return o;
   o=o.slice(0,i)+o.slice(e);o=o.replace(/<circle cx="(190|200)" cy="468" r="10" fill="#f2b88f" stroke="#111" stroke-width="3"\/>/g,"");const F=FIGS;const sc=0.7,tx=isL?-11:-83,ty=596;

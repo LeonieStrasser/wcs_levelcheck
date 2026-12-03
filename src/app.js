@@ -49,16 +49,24 @@ for(const k in A.rooms)for(const it of A.rooms[k].items){it.rim=it.rim.replace(S
   if(PULSE)it.rim=it.rim.replace('<feGaussianBlur in="d2" stdDeviation="7" result="b"/>','<feGaussianBlur in="d2" stdDeviation="7" result="b"><animate attributeName="stdDeviation" values="5;10;5" dur="1.8s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></feGaussianBlur>')
     .replace('flood-opacity=".95" result="gf"/>','flood-opacity=".95" result="gf"><animate attributeName="flood-opacity" values=".6;1;.6" dur="1.8s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></feFlood>');}
 const START_NOLABEL=A.start.replace(/<g transform="translate\(100 218\)">.*?<\/g>/,"").replace(/<g transform="translate\(300 212\)">.*?<\/g>/,"");
+// Tippen auf den Hinweis wählt abwechselnd Leader und Follower
+function tipAng(){return st.tipLean?3.5:0;}
+function tipToggle(){const a0=tipAng();st.tipLean=!st.tipLean;st.bubble=st.bubble==="leader"?"follower":"leader";render();
+  const el=document.querySelector("#app .tipb");if(el&&el.animate&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))el.animate([{transform:`rotate(${a0}deg)`},{transform:`rotate(${tipAng()}deg)`}],{duration:320,easing:"cubic-bezier(.3,1.6,.5,1)"});}
 SCREENS.start=()=>{const B=st.bubble;
   let h=svg(B?fxStartArt(START_NOLABEL)+`<g class="bubo"><g class="bubw">${bubbleSVG(B)}</g></g>`:fxStartArt(A.start));
   h+=`<div class="hit" style="left:20px;top:250px;width:150px;height:420px" onclick="st.bubble='leader';render()"></div>`;
   h+=`<div class="hit" style="left:220px;top:250px;width:150px;height:420px" onclick="st.bubble='follower';render()"></div>`;
   if(B){const L=B==="leader";
     h+=`<div class="hit" style="left:${L?8:240}px;top:110px;width:142px;height:128px" onclick="go('level',{role:'${B}',bubble:null})" aria-label="Yes, als ${B} tanzen"></div>`;}
-  h+=`<div class="hint" ${B?'style="left:60px;width:270px;font-size:17px"':""}>${B?"ANDERE PERSON TIPPEN":"TIPPE DEINE FIGUR AN"}</div>`;
-  h+=`<button class="mini" style="left:77px;top:782px;background:#ff7eb6" onclick="go('wallView')">WALL OF WESTIE ANSEHEN</button>`;
+  const FG=typeof FIGS!=="undefined"?FIGS:null;
+  if(FG&&FG.btnEmpty)h+=`<button class="imgb tipb" style="left:30px;top:662px;width:330px;transform:rotate(${tipAng()}deg)" onclick="tipToggle()" aria-label="Figur auswählen"><img src="${FG.btnEmpty.uri}" alt=""><span>${B?"ANDERE PERSON TIPPEN":"TIPPE DEINE FIGUR AN"}</span></button>`;
+  else h+=`<div class="hint" style="${B?"left:60px;width:270px;font-size:17px;top:680px;":""}cursor:pointer" onclick="tipToggle()">${B?"ANDERE PERSON TIPPEN":"TIPPE DEINE FIGUR AN"}</div>`;
+  if(FG&&FG.btnWall)h+=`<button class="imgb" style="left:70px;top:762px;width:250px" onclick="go('wallView')" aria-label="Wall of Westie ansehen"><img src="${FG.btnWall.uri}" alt=""></button>`;
+  else h+=`<button class="mini" style="left:77px;top:782px;background:#ff7eb6" onclick="go('wallView')">WALL OF WESTIE ANSEHEN</button>`;
   h+=`<div class="foot dark">INOFFIZIELLER SELBSTTEST · NACH BERLIN LOVES WCS</div>`;
-  h+=`<button class="infobtn" onclick="go('impressum')" aria-label="Impressum und Hinweise">i</button>`;
+  if(FG&&FG.btnInfo)h+=`<button class="imgb" style="right:14px;top:765px;width:36px" onclick="go('impressum')" aria-label="Impressum und Hinweise"><img src="${FG.btnInfo.uri}" alt=""></button>`;
+  else h+=`<button class="infobtn" onclick="go('impressum')" aria-label="Impressum und Hinweise">i</button>`;
   return h;};
 SCREENS.level=()=>{const L=st.role==="leader";
   let s=`<rect width="390" height="844" fill="${L?"#ffd9ea":"#d4f8d4"}"/>`;

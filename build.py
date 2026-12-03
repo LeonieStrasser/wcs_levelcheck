@@ -168,6 +168,48 @@ new_save="""async function deliverImg(b){const f=new File([b],"wcs-levelcheck.pn
   const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="wcs-levelcheck.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);toast("Gespeichert!");}"""
 assert old_dl in web and old_save in web
 web=web.replace(old_dl,"").replace(old_save,new_save)
+
+# ---- PWA: installierbare App (Manifest, Icons, Service Worker) ----
+PWA_HEAD='''<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14143a">
+<link rel="icon" href="assets/icon/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/icon/favicon-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WCS Levelcheck">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+'''
+PWA_REG='''<script>if("serviceWorker" in navigator&&location.protocol==="https:"){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});}</script>
+'''
+assert "<title>WCS Levelcheck</title>" in web and "</body></html>" in web
+web=web.replace("<title>WCS Levelcheck</title>","<title>WCS Levelcheck</title>\n"+PWA_HEAD,1)
+web=web.replace("</body></html>",PWA_REG+"</body></html>",1)
+import json
+manifest={"name":"WCS Levelcheck","short_name":"WCS Levelcheck","description":"Finde heraus, wo du im West Coast Swing stehst.",
+  "lang":"de","start_url":"./","scope":"./","display":"standalone","orientation":"portrait",
+  "background_color":"#14143a","theme_color":"#14143a",
+  "icons":[{"src":"assets/icon/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+           {"src":"assets/icon/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+           {"src":"assets/icon/icon-maskable-192.png","sizes":"192x192","type":"image/png","purpose":"maskable"},
+           {"src":"assets/icon/icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
+open(os.path.join(ROOT,"manifest.webmanifest"),"w",encoding="utf-8").write(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n")
+SW='''// WCS Levelcheck Service Worker – Version §VERSION§
+// Immer zuerst das Netz (damit Updates sofort ankommen), Cache nur als Offline-Notfall.
+const C="wcs-§VERSION§";
+const CORE=["./","index.html","manifest.webmanifest","assets/icon/icon-192.png","assets/icon/icon-512.png"];
+self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener("fetch",e=>{
+  const r=e.request; if(r.method!=="GET")return;
+  const u=new URL(r.url);
+  const ok=u.origin===location.origin||u.hostname==="fonts.googleapis.com"||u.hostname==="fonts.gstatic.com";
+  if(!ok)return;
+  e.respondWith(fetch(r).then(res=>{if(res&&(res.ok||res.type==="opaque")){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp));}return res;})
+    .catch(()=>caches.match(r).then(m=>m||(r.mode==="navigate"?caches.match("index.html"):undefined))));
+});
+'''
+open(os.path.join(ROOT,"sw.js"),"w",encoding="utf-8").write(SW.replace("§VERSION§",VERSION))
 open(os.path.join(ROOT,"index.html"),"w",encoding="utf-8").write(web.replace("§VERSION§",VERSION))
 print("web",len(web))
 

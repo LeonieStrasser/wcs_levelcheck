@@ -340,11 +340,17 @@ function startVFX(){cancelAnimationFrame(VFX.raf);VFX.raf=0;const g_=document.ge
 // ---------- Render ----------
 function render(){let h=(SCREENS[st.screen]||SCREENS.start)();
   if(st.dialog==="wallChoice")h+=dialog("Alt oder neu?","Du hast seit deinem letzten Sticker ein Quiz abgeschlossen. Der neue ersetzt den alten an derselben Stelle.",[["ZUR WAND","#ffd23f","go('wall')"],["NEUEN STICKER KLEBEN","#ff7eb6","go('wallInput')"]]);
+  if(st.dialog==="samsung")h+=samsungDlg();
   if(st.toast)h+=`<div class="toast">${st.toast}</div>`;
   $app().innerHTML=h;startVFX();if(st.screen==='confirm')startLvFx();else{cancelAnimationFrame(LVF.raf);}
   const fxScr=st.screen==="door"&&keyStats().all?"big":(st.screen==="doorClosed"&&keyStats().k>0?"small":null);
   if(fxScr&&st.doorFxShown!==st.screen){st.doorFxShown=st.screen;setTimeout(()=>startDoorFx(fxScr==="big"),60);}
   if(!fxScr)st.doorFxShown=null;afterRender();}
+// ---------- Hinweis für Samsung Internet (färbt im Dunkelmodus um, nicht erkennbar) ----------
+const IS_SAMSUNG=/SamsungBrowser/i.test(navigator.userAgent||"");
+function samsungDlg(){return `<div class="scrim dark"></div><div class="dialog"><div class="dt">Komische Farben?</div><div class="ds">Samsung Internet färbt Seiten im Dunkelmodus automatisch um. Das kann die App leider nicht erkennen.<br><br>Für die richtigen Farben: Stell dein Handy auf den hellen Modus oder schalte den dunklen Modus in Samsung Internet aus.</div><label class="dchk"><input type="checkbox" id="samsungNo"> Nicht mehr anzeigen</label><button class="pill" style="background:#ffd23f" onclick="samsungOk()">VERSTANDEN</button></div>`;}
+function samsungOk(){const c=document.getElementById("samsungNo");if(c&&c.checked){try{localStorage.setItem("wcsNoSamsungHint","1");}catch(e){}}st.dialog=null;render();}
+(function(){if(!IS_SAMSUNG)return;let off=false;try{off=localStorage.getItem("wcsNoSamsungHint")==="1";}catch(e){}if(!off&&st.screen==="start"&&!st.dialog)st.dialog="samsung";})();
 function fit(){const s=Math.min(window.innerWidth/390,window.innerHeight/844);document.getElementById("app").style.transform=`scale(${s})`;if(typeof fxFit==="function")fxFit();document.getElementById("wrap").style.width=390*s+"px";document.getElementById("wrap").style.height=844*s+"px";}
 window.addEventListener("resize",fit);
 try{Promise.all([document.fonts.load('20px "Lilita One"'),document.fonts.load('800 10px "DM Sans"')]).then(()=>{FONTS_OK=document.fonts.check('20px "Lilita One"');for(const k in _stkCache)delete _stkCache[k];render();});}catch(e){}

@@ -65,7 +65,7 @@ button{font-family:"Lilita One",system-ui;cursor:pointer;color:#111}
 .rolechip{position:absolute;left:95px;top:214px;width:200px;height:38px;border:3.5px solid #111;border-radius:20px;font-family:"Lilita One";font-size:17px;display:flex;align-items:center;justify-content:center;box-shadow:4px 5px 0 #111;transform:rotate(-2deg)}
 .tiny{position:absolute;left:20px;right:20px;text-align:center;font-size:13px;font-weight:700;opacity:.8}.tiny.dark{color:#fff}
 .dialog{position:absolute;left:30px;right:30px;top:280px;background:#fff4d6;border:4px solid #111;border-radius:26px;padding:22px 20px;box-shadow:6px 7px 0 #111;display:grid;gap:14px;text-align:center}
-.dialog .dt{font-family:"Lilita One";font-size:28px}.dialog .ds{font-size:15px;font-weight:600}.dialog .pill{padding:6px 14px}
+.dialog .dt{font-family:"Lilita One";font-size:28px}.dchk{display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:700;cursor:pointer}.dchk input{width:22px;height:22px;margin:0;accent-color:#ff7eb6}.dialog .ds{font-size:15px;font-weight:600}.dialog .pill{padding:6px 14px}
 .chip{position:absolute;left:20px;top:112px;width:302px;height:44px;border:3.5px solid #111;border-radius:22px;display:flex;align-items:center;gap:6px;padding:0 6px 0 10px;box-shadow:4px 5px 0 #111;font-family:"Lilita One";font-size:14px;letter-spacing:.5px}
 .chip span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chip b{background:#fff;border:3px solid #111;border-radius:14px;padding:1px 9px;font-weight:400;font-size:15px}
 .qcard{position:absolute;left:28px;top:200px;width:326px;min-height:190px;border:4px solid #111;border-radius:18px;box-shadow:8px 10px 0 rgba(17,17,17,.5);padding:16px 18px;transform:rotate(-1deg)}
@@ -151,7 +151,7 @@ html=f'''<!DOCTYPE html>
 {J}
 {S2}
 {FXJ}
-window.go=go;window.lvlPick=lvlPick;window.doorTurn=doorTurn;window.fxSave=fxSave;window.st=st;window.render=render;window.resetAll=resetAll;window.openTheme=openTheme;window.answer=answer;window.openWall=openWall;window.openShare=openShare;window.shareChoose=shareChoose;window.saveImg=saveImg;window.shareSVG=shareSVG;window.stickerShareSVG=stickerShareSVG;window.stick=stick;window.updSticker=updSticker;
+window.go=go;window.samsungOk=samsungOk;window.lvlPick=lvlPick;window.doorTurn=doorTurn;window.fxSave=fxSave;window.st=st;window.render=render;window.resetAll=resetAll;window.openTheme=openTheme;window.answer=answer;window.openWall=openWall;window.openShare=openShare;window.shareChoose=shareChoose;window.saveImg=saveImg;window.shareSVG=shareSVG;window.stickerShareSVG=stickerShareSVG;window.stick=stick;window.updSticker=updSticker;
 fit();render();
 }}</script>
 </body></html>'''

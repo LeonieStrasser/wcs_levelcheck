@@ -43,7 +43,8 @@ body{display:flex;align-items:center;justify-content:center;font-family:"DM Sans
 #app{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;overflow:hidden;background:#fff4d6;color:#111}
 .bg{position:absolute;left:0;top:0;display:block}
 .hit{position:absolute;cursor:pointer;border-radius:30px}
-.hit:active{background:rgba(255,255,255,.18)}
+.hit,.hit:active{background:transparent;-webkit-tap-highlight-color:transparent}
+*{-webkit-tap-highlight-color:transparent}
 button{font-family:"Lilita One",system-ui;cursor:pointer;color:#111}
 .pill{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:4px solid #111;border-radius:30px;background:#fff;font-size:17px;letter-spacing:.5px;box-shadow:5px 6px 0 #111;padding:6px 40px 6px 18px}
 .pill:active{transform:translate(3px,4px);box-shadow:2px 2px 0 #111}

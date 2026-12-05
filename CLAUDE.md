@@ -41,3 +41,6 @@ Eine einzige statische Seite, gehostet auf Netlify (wcs-levelcheck.netlify.app),
     - Titelscreen: Sprechblasen `bubYL/bubYF` mit weichem Schlagschatten; Hände `hands` schwingen mit (`.hands`, Keyframes `hsw`).
     - Zimmer L1–3: `roomBg` (Regal liegt auf der alten Regalhöhe), `roomPlank` als Layer über der Diskokugel (Marker `<!--PLANK-->`), Ghettoblaster/Kassette in L3 auf dem Boden.
     - Themen-Icons `ic_*` und Schilder `lb_*` ersetzen per IIFE am Ende von `fx.js` alle Vorkommen (A.icons, Zimmer, Q-Vorlagen, MK-Vorlagen). Figur-Sockel zeigt `L<level>` (`text.lvn`, gesetzt im `render`-Wrapper).
+  - Wall of Westie (echt, geteilt): `netlify/functions/wall.mts` (Pfad `/api/wall`, Netlify Blobs; GET Liste, POST neu, PUT ersetzen, DELETE entfernen). Sticker-Daten stecken im Blob-Schlüssel (`id~ts~idx~R~lvl~name`), Geheimnis pro Sticker als SHA-256 im Store `wall-of-westie-tokens`. Wortfilter + max. 6 neue Sticker pro IP/Stunde. Admin-Löschen mit Header `x-admin-key` = Umgebungsvariable `WALL_ADMIN_KEY` (Netlify, Scope Functions); Verwaltungsseite `wall-admin.html`.
+  - Frontend `src/wall.js`: lädt die Wand, klebt/ersetzt/entfernt den eigenen Sticker, merkt ihn in localStorage (`wcs-wall-own`), Layout in 3 Spalten (älteste oben). Hinweistexte: Quiz-Antworten werden nicht gespeichert, Name/Rolle/Level sind öffentlich.
+

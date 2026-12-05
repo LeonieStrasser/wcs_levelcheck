@@ -29,6 +29,7 @@ def fixL3(t,dy=-8):
 A=fixL3(A);MKT=fixL3(MKT)
 S2=open(os.path.join(SRC,"screens2.js")).read()
 FXJ=open(os.path.join(SRC,"fx.js")).read()
+WJ=open(os.path.join(SRC,"wall.js")).read()
 FIT=open(os.path.join(SRC,"fit.js")).read()
 J=open(os.path.join(SRC,"app.js")).read()
 CSS='''
@@ -90,6 +91,7 @@ button{font-family:"Lilita One",system-ui;cursor:pointer;color:#111}
 .endbtns{position:absolute;left:24px;right:24px;top:640px;display:grid;gap:12px}.endbtns .sub{color:#fff;text-align:center;font-size:12.5px;font-weight:700;margin-top:-4px}
 .endbtns .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.endbtns .row .pill{font-size:14px;padding:6px 30px 6px 10px}
 .scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden}.scroll .bg{position:relative}
+.wallrm{position:absolute;left:95px;width:200px;height:30px;background:none;border:0;color:#fff;opacity:.65;font:700 13px "DM Sans",system-ui,sans-serif;text-decoration:underline;cursor:pointer}
 .wallnote{position:absolute;left:0;right:0;text-align:center;color:#fff;font-size:13px;font-weight:700;opacity:.7}
 .lbl{position:absolute;left:30px;color:#fff;font-family:"Lilita One";font-size:14px;letter-spacing:2px;opacity:.85}
 .name{position:absolute;left:30px;top:138px;width:330px;height:60px;border:4px solid #111;border-radius:18px;font-family:"Lilita One";font-size:26px;padding:0 70px 0 18px;box-shadow:4px 6px 0 #111;outline:none}
@@ -156,6 +158,7 @@ html=f'''<!DOCTYPE html>
 {J}
 {S2}
 {FXJ}
+{WJ}
 window.go=go;window.tipToggle=tipToggle;window.samsungOk=samsungOk;window.lvlPick=lvlPick;window.doorTurn=doorTurn;window.fxSave=fxSave;window.st=st;window.render=render;window.resetAll=resetAll;window.openTheme=openTheme;window.answer=answer;window.openWall=openWall;window.openShare=openShare;window.shareChoose=shareChoose;window.saveImg=saveImg;window.shareSVG=shareSVG;window.stickerShareSVG=stickerShareSVG;window.stick=stick;window.updSticker=updSticker;
 fit();render();
 }}</script>

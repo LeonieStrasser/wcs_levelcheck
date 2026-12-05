@@ -1,6 +1,6 @@
-// WCS Levelcheck Service Worker – Version 05.12.2026 18:27
+// WCS Levelcheck Service Worker – Version 05.12.2026 18:41
 // Immer zuerst das Netz (damit Updates sofort ankommen), Cache nur als Offline-Notfall.
-const C="wcs-05.12.2026 18:27";
+const C="wcs-05.12.2026 18:41";
 const CORE=["./","index.html","manifest.webmanifest","assets/icon/icon-192.png","assets/icon/icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});

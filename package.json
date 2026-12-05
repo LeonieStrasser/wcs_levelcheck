@@ -1,0 +1,11 @@
+{
+  "name": "wcs-levelcheck",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": ">=8.0.0"
+  },
+  "devDependencies": {
+    "@netlify/functions": ">=2.0.0"
+  }
+}

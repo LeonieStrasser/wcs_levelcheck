@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Wall of Westie · Verwaltung</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#1c1c3d;color:#fff;margin:0;padding:20px;max-width:640px;margin:auto}
+h1{font-size:22px}input,button{font:inherit;padding:10px 12px;border-radius:10px;border:2px solid #111}
+input{width:100%;box-sizing:border-box;margin:8px 0}button{background:#ffd23f;cursor:pointer;font-weight:700}
+.row{display:flex;align-items:center;gap:10px;background:#2a2a55;border-radius:12px;padding:10px 12px;margin:8px 0}
+.row b{flex:1}.row small{opacity:.7}.del{background:#ff7eb6}#msg{min-height:22px;color:#ffd23f}
+</style></head><body>
+<h1>Wall of Westie · Verwaltung</h1>
+<p>Admin-Schlüssel eingeben, dann einzelne Sticker löschen.</p>
+<input id="key" type="password" placeholder="Admin-Schlüssel" autocomplete="off">
+<button onclick="load()">Sticker laden</button>
+<p id="msg"></p><div id="list"></div>
+<script>
+const $=id=>document.getElementById(id);
+$("key").value=sessionStorage.getItem("wow-admin")||"";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function load(){sessionStorage.setItem("wow-admin",$("key").value);$("msg").textContent="Lädt …";
+  const r=await fetch("/api/wall",{cache:"no-store"});const d=await r.json();const L=(d.stickers||[]).slice().reverse();
+  $("msg").textContent=L.length+" Sticker (neueste oben)";
+  $("list").innerHTML=L.map(s=>`<div class="row"><b>${esc(s.name)}</b><small>${s.role} · L${s.lvl} · ${new Date(s.ts).toLocaleString("de-DE")}</small><button class="del" onclick="del('${s.id}',this)">Löschen</button></div>`).join("");}
+async function del(id,btn){if(!confirm("Diesen Sticker wirklich löschen?"))return;btn.disabled=true;
+  const r=await fetch("/api/wall",{method:"DELETE",headers:{"content-type":"application/json","x-admin-key":$("key").value},body:JSON.stringify({id})});
+  const d=await r.json().catch(()=>({}));if(r.ok){btn.closest(".row").remove();$("msg").textContent="Gelöscht.";}else{btn.disabled=false;$("msg").textContent=d.error||"Fehler";}}
+</script></body></html>

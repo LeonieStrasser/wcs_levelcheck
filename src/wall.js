@@ -32,6 +32,7 @@ function wallFetch(force){if(!WALLAPI){WD.state="err";return;}
     .catch(()=>{WD.state="err";}).finally(wallAfterFetch);}
 function wallAfterFetch(){if(st.screen==="wallInput"){wallMarkTaken();return;}if(st.screen!=="wall"&&st.screen!=="wallView")return;
   const wait=(FX.wallBusyUntil||0)-Date.now();if(wait>0){clearTimeout(FX.wallReT);FX.wallReT=setTimeout(wallAfterFetch,wait+30);return;}
+  if(document.querySelector("#app .wallcover:not(.fade)"))WD.fadeCover=true;
   const sc=document.querySelector(".scroll"),top=sc?sc.scrollTop:0;render();const sc2=document.querySelector(".scroll");if(sc2){sc2.dataset.done=1;sc2.scrollTop=top;}}
 function wallApi(method,body){if(!WALLAPI)return Promise.reject(new Error("offline"));
   return fetch(WALLAPI,{method,headers:{"content-type":"application/json"},body:JSON.stringify(body)}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||("Fehler "+r.status));return d;});}
@@ -115,7 +116,10 @@ function wallScreen(mode){if(WD.state==="idle"||(WD.state==="ok"&&Date.now()-WD.
   else{s+=wPill("ZURÜCK ZUM START",45,by,300,56,"#ffd23f",20);hits+=hit(45,by,300,56,"resetAll()","Zurück zum Start");
     if(st.sticker)hits+=`<button class="wallrm" style="top:${by+80}px" onclick="wallRemove()">Meinen Sticker entfernen</button>`;}
   const meY=items.find(w=>w.me);if(meY)setTimeout(()=>{const sc=document.querySelector(".scroll");if(sc&&!sc.dataset.done){sc.dataset.done=1;sc.scrollTop=Math.max(0,meY.y-H/2);}},50);
-  let h=`<div class="scroll">${svg(s,W,hh)}${hits}</div>`;
+  const cover=!WD.list&&WD.state!=="err"&&!!WALLAPI,fade=WD.fadeCover;
+  if(fade)setTimeout(()=>{WD.fadeCover=false;},700);
+  const cv=cover||fade?`<div class="wallcover${fade?" fade":""}" style="height:${hh-108}px"><span>Die Wand wird geladen …</span></div>`:"";
+  let h=`<div class="scroll">${svg(s,W,hh)}${cv}${hits}</div>`;
   if(mode==="wall"&&st.stickerShareFlag)h+=`<div class="toast">Gleich geht's zum Teilen …</div>`;
   if(st.dialog==="wallRemove")h+=dialog("Sticker entfernen?","Dein Sticker verschwindet für alle von der Wand.",[["JA, ENTFERNEN","#ff7eb6","wallRemoveDo()"],["NEIN","#fff","st.dialog=null;render()"]]);
   return h;}

@@ -627,7 +627,7 @@ SCREENS.impressum=()=>{let h=svg(`<rect width="390" height="844" fill="#14143a"/
    <h3>Woher die Quiz-Inhalte kommen</h3><p>Die Fragen beruhen auf den Level-Checklisten (Level 1 bis 3) und der Kursinhaltsliste (Level 4) von Berlin loves WCS, zu finden auf berlin-loves-wcs.de. Sie wurden sinngemäß übernommen und können vom aktuellen Original abweichen.</p>
    <p class="impd">Ausgelesen: Dezember 2026</p>
    <h3>Mit KI erstellt</h3><p>Die gesamte Anwendung wurde mit Hilfe von KI erstellt, sowohl der Code als auch die Grafiken.</p>
-   <p class="impd" style="background:#fff;margin-top:14px">Version: 05.12.2026 19:01</p>
+   <p class="impd" style="background:#fff;margin-top:14px">Version: 05.12.2026 19:09</p>
   </div></div>`;
   h+=backBtn("go('start')");
   return h;};
@@ -1163,8 +1163,8 @@ function wallMarkTaken(){if(st.screen!=="wallInput")return;const app=$app();app.
     const w=document.createElement("div");w.className="wallwarn";w.textContent=WTAKEN_MSG;app.appendChild(w);}}
 
 // Eigener Sticker bleibt auf diesem Gerät gespeichert (zum Ersetzen/Entfernen)
-function wallOwnSave(){try{const s=st.sticker;if(s)localStorage.setItem(WOWN_KEY,JSON.stringify({id:s.id||null,token:s.token||null,name:s.name,idx:s.idx,role:s.role,lvl:s.lvl}));else localStorage.removeItem(WOWN_KEY);}catch(e){}}
-(function wallOwnLoad(){try{const o=JSON.parse(localStorage.getItem(WOWN_KEY)||"null");if(o&&o.name){st.sticker={name:o.name,idx:o.idx,role:o.role,lvl:o.lvl,id:o.id,token:o.token};st.stickerQuiz=0;st.wallDraft={name:o.name,idx:o.idx};}}catch(e){}})();
+function wallOwnSave(){try{const s=st.sticker;if(s)localStorage.setItem(WOWN_KEY,JSON.stringify({slot:Number.isInteger(s.slot)?s.slot:null,id:s.id||null,token:s.token||null,name:s.name,idx:s.idx,role:s.role,lvl:s.lvl}));else localStorage.removeItem(WOWN_KEY);}catch(e){}}
+(function wallOwnLoad(){try{const o=JSON.parse(localStorage.getItem(WOWN_KEY)||"null");if(o&&o.name){st.sticker={name:o.name,idx:o.idx,role:o.role,lvl:o.lvl,id:o.id,token:o.token,slot:o.slot};st.stickerQuiz=0;st.wallDraft={name:o.name,idx:o.idx};}}catch(e){}})();
 
 function wallFetch(force){if(!WALLAPI){WD.state="err";return;}
   if(WD.state==="loading")return;if(!force&&WD.list&&Date.now()-WD.t<15000)return;
@@ -1186,33 +1186,51 @@ function wallApi(method,body){if(!WALLAPI)return Promise.reject(new Error("offli
 // Kleben: sofort anzeigen, dann speichern (neu oder ersetzen)
 function stick(){const d=st.wallDraft,old=st.sticker;const e=wNameError(d.name);if(e){toast(e);return;}
   FX.newSticker={old:old?Object.assign({},old):null};
-  st.sticker={name:d.name.trim().replace(/\s+/g," "),idx:d.idx,role:ROLE(),lvl:st.level||1,id:old&&old.id,token:old&&old.token,pending:true};
+  st.sticker={name:d.name.trim().replace(/\s+/g," "),idx:d.idx,role:ROLE(),lvl:st.level||1,id:old&&old.id,token:old&&old.token,slot:old&&old.slot,pending:true};
   st.stickerQuiz=st.quizzesDone;wallOwnSave();FX.wallBusyUntil=Date.now()+(old?2300:1800);go("wall");
   const s=st.sticker,body={name:s.name,idx:s.idx,role:s.role,lvl:s.lvl};
   const req=s.id&&s.token?wallApi("PUT",Object.assign({id:s.id,token:s.token},body)).catch(err=>{if(/Nicht erlaubt/.test(err.message))return wallApi("POST",body);throw err;})
                          :wallApi("POST",body);
-  req.then(r=>{if(r&&r.id){s.id=r.id;s.token=r.token;}s.pending=false;wallOwnSave();wallFetch(true);})
+  req.then(r=>{if(r&&r.id){s.id=r.id;s.token=r.token;}if(r&&Number.isInteger(r.slot))s.slot=r.slot;s.pending=false;wallOwnSave();wallFetch(true);})
      .catch(err=>{s.pending=false;s.failed=true;wallOwnSave();toast(err.message==="offline"?"Wand gerade nicht erreichbar":err.message);setTimeout(wallAfterFetch,0);});
   if(st.stickerShareFlag){setTimeout(()=>{if(st.screen==="wall"){st.stickerShareFlag=false;go("stickerShare");}},2400);}}
 function wallRemove(){st.dialog="wallRemove";render();}
-function wallRemoveDo(){const s=st.sticker;st.dialog=null;
-  const done=()=>{st.sticker=null;st.stickerQuiz=-1;wallOwnSave();toast("Dein Sticker ist entfernt");wallFetch(true);go("wallView");};
-  if(!s||!s.id||!s.token){done();return;}
-  wallApi("DELETE",{id:s.id,token:s.token}).then(done).catch(err=>{if(/Nicht erlaubt/.test(err.message))done();else{toast(err.message==="offline"?"Wand gerade nicht erreichbar":err.message);render();}});}
-
+function wallRemoveDo(){const s=st.sticker;st.dialog=null;$app().querySelectorAll(".scrim,.dialog").forEach(e=>e.remove());
+  const t0=Date.now(),ANIM=wallTearAnim();
+  const finish=()=>{st.sticker=null;st.stickerQuiz=-1;wallOwnSave();if(WD.list&&s&&s.id)WD.list=WD.list.filter(x=>x.id!==s.id);
+    setTimeout(()=>{toast("Dein Sticker ist entfernt");go("wallView");wallFetch(true);},Math.max(0,ANIM-(Date.now()-t0)));};
+  if(!s||!s.id||!s.token){finish();return;}
+  wallApi("DELETE",{id:s.id,token:s.token}).then(finish).catch(err=>{if(/Nicht erlaubt/.test(err.message))finish();else{toast(err.message==="offline"?"Wand gerade nicht erreichbar":err.message);setTimeout(()=>render(),Math.max(0,ANIM-(Date.now()-t0)));}});}
+// Abreißen: Ecke wackelt, Sticker schält sich, reißt ab und flattert weg
+function wallTearAnim(){const el=document.getElementById("ownstk");if(!el||REDUCED)return 0;const x=+el.dataset.x,y=+el.dataset.y;
+  const tag=document.getElementById("owntag"),glow=document.getElementById("ownglow");
+  const w=fxWrap(el);fxOrigin(w,`${x-40}px ${y-40}px`,true);
+  fxAnim(w,[{transform:"none",opacity:1,offset:0},{transform:"rotate(3deg)",offset:.1},{transform:"rotate(-2deg)",offset:.18},{transform:"rotate(4deg) skewY(4deg)",offset:.26},
+    {transform:"rotate(-10deg) skewX(-14deg) scale(1.06,.96)",offset:.42},{transform:"translate(18px,-26px) rotate(-22deg) skewX(-6deg) scale(1.08)",opacity:1,offset:.55,easing:"cubic-bezier(.4,0,.8,.6)"},
+    {transform:"translate(160px,420px) rotate(160deg) scale(.5)",opacity:0}],{duration:1100,easing:"ease-in-out",fill:"forwards"});
+  if(tag){const tw=fxWrap(tag);fxOrigin(tw,`${tag.dataset.x}px ${tag.dataset.y}px`,true);fxAnim(tw,[{transform:"none",opacity:1},{transform:"scale(1.2) rotate(-8deg)",offset:.3},{transform:"translateY(40px) scale(0) rotate(40deg)",opacity:0}],{duration:520,fill:"forwards"});}
+  if(glow)fxAnim(glow,[{opacity:.35},{opacity:0}],{duration:600,delay:400,fill:"forwards"});
+  setTimeout(()=>{if(!el.isConnected)return;const p=appXY(el);
+    fxBurst(p.x-p.w*.25,p.y-p.h*.25,{n:14,cols:["#fff","#f3efe6","#d9d4c7","#ffd23f"],v0:1.5,v1:4.5,s0:3,s1:7,l0:500,l1:900});
+    for(let i=0;i<6;i++){const a=R_(0,6.283);fxP({t:"puff",x:p.x+Math.cos(a)*p.w*.35,y:p.y+Math.sin(a)*p.h*.35,vx:Math.cos(a)*R_(.6,1.6),vy:Math.sin(a)*R_(.6,1.6),drag:.9,g:0,s:R_(5,9),life:R_(400,650)});}
+    const svgEl=el.ownerSVGElement;if(svgEl)fxAnim(svgEl,[{transform:"none"},{transform:"translate(-3px,0)"},{transform:"translate(2px,0)"},{transform:"none"}],{duration:200,fill:"none"});},560);
+  return 1150;}
 // Layout: drei Spalten, leicht verstreut, älteste oben
 function wHash(s){let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0)/4294967295;}
-function wallItems(withOwn){let list=(WD.list||[]).slice();const own=withOwn?st.sticker:null;
+function wallItems(withOwn){let list=(WD.list||[]).map(x=>Object.assign({},x));const own=withOwn?st.sticker:null;
+  // Ältere Antworten ohne Platz: nach Reihenfolge auffüllen
+  const used=new Set(list.filter(x=>Number.isInteger(x.slot)).map(x=>x.slot));const free=()=>{let k=0;while(used.has(k))k++;used.add(k);return k;};
+  list.forEach(x=>{if(!Number.isInteger(x.slot))x.slot=free();});
   if(own){const i=own.id?list.findIndex(x=>x.id===own.id):-1;const me={id:own.id||"me",name:own.name,idx:own.idx,role:own.role,lvl:own.lvl,me:true};
-    if(i>=0)list[i]=Object.assign({},list[i],me);else list.push(me);}
-  return list.map((w,i)=>{const r=Math.floor(i/3),c=i%3,h1=wHash(w.id+"a"),h2=wHash(w.id+"b"),h3=wHash(w.id+"c");
-    return Object.assign({},w,{x:[72,195,318][c]+(h1-.5)*26+(r%2?8:-8),y:200+r*132+(h2-.5)*30,rot:Math.round((h3-.5)*26),sc:w.me?.92:.66+h1*.2});});}
+    if(i>=0)list[i]=Object.assign({},list[i],me);else list.push(Object.assign(me,{slot:Number.isInteger(own.slot)&&!used.has(own.slot)?(used.add(own.slot),own.slot):free()}));}
+  return list.map(w=>{const k=w.slot,r=Math.floor(k/3),c=k%3,h1=wHash("p"+k),h2=wHash("q"+k),h3=wHash("r"+k);
+    return Object.assign(w,{x:[72,195,318][c]+(h1-.5)*26+(r%2?8:-8),y:200+r*132+(h2-.5)*30,rot:Math.round((h3-.5)*26),sc:w.me?.92:.66+h1*.2});});}
 function wPill(t,x,y,w,h,bg,fs){return `<g><rect x="${x+4}" y="${y+5}" width="${w}" height="${h}" rx="${h/2}" fill="#111"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" fill="${bg}" stroke="#111" stroke-width="4"/><text x="${x+w/2}" y="${(y+h/2+fs*.36).toFixed(0)}" text-anchor="middle" font-family="Lilita One,system-ui" font-size="${fs}" fill="#111">${t}</text></g>`;}
 let WHEAD=null;
 function wallHead(){if(WHEAD)return WHEAD;const t=MK.wall;const a=t.indexOf('<defs><pattern id="brick"'),b=t.indexOf("HIER HÄNGEN ALLE WESTIES</text>");
   WHEAD=a>0&&b>a?t.slice(a,b+"HIER HÄNGEN ALLE WESTIES</text>".length).replace(/<circle cx="\d+" cy="\d+" r="[\d.]+" fill="#fff" opacity="[\d.]+"\/>/g,""):"";return WHEAD;}
 function wallScreen(mode){if(WD.state==="idle"||(WD.state==="ok"&&Date.now()-WD.t>15000))setTimeout(()=>wallFetch(),0);
-  const items=wallItems(!!st.sticker),rows=Math.max(1,Math.ceil(items.length/3));
+  const items=wallItems(!!st.sticker),rows=Math.max(1,Math.ceil((items.reduce((m,w)=>Math.max(m,w.slot),-1)+1)/3));
   const hh=Math.max(H,200+rows*132+(mode==="wall"||st.sticker?300:240));let s=`<rect width="390" height="${hh}" fill="#1c1c3d"/>`;
   s+=wallHead().replace('<rect width="390" height="2117" fill="url(#brick)"/>',`<rect width="390" height="${hh}" fill="url(#brick)"/>`);
   if(!/fill="url\(#brick\)"/.test(s))s+=`<rect width="390" height="${hh}" fill="url(#brick)"/>`;

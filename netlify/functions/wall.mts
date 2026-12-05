@@ -29,11 +29,26 @@ function clean(b: any) {
   if (role !== "LEADER" && role !== "FOLLOWER") return { err: "Ungültige Rolle." };
   return { name, idx, lvl, role };
 }
-const keyOf = (id: string, ts: number, s: any) => `${id}~${ts}~${s.idx}~${s.role[0]}~${s.lvl}~${encodeURIComponent(s.name)}`;
+// Schlüssel: id~ts~design~L/F~level~s<platz>~name  (ältere Schlüssel ohne Platz werden beim Lesen umgestellt)
+const keyOf = (id: string, ts: number, s: any, slot: number) => `${id}~${ts}~${s.idx}~${s.role[0]}~${s.lvl}~s${slot}~${encodeURIComponent(s.name)}`;
 function parse(key: string) {
   const p = key.split("~"); if (p.length < 6) return null;
-  try { return { id: p[0], ts: +p[1], idx: +p[2], role: p[3] === "L" ? "LEADER" : "FOLLOWER", lvl: +p[4], name: decodeURIComponent(p.slice(5).join("~")) }; } catch { return null; }
+  const hasSlot = p.length >= 7 && /^s\d+$/.test(p[5]);
+  try { return { key, id: p[0], ts: +p[1], idx: +p[2], role: p[3] === "L" ? "LEADER" : "FOLLOWER", lvl: +p[4], slot: hasSlot ? +p[5].slice(1) : null, name: decodeURIComponent(p.slice(hasSlot ? 6 : 5).join("~")) }; } catch { return null; }
 }
+// Alle Sticker lesen; Sticker ohne festen Platz bekommen einmalig den nächsten freien
+async function allStickers(store: any) {
+  const { blobs } = await store.list();
+  const list: any[] = blobs.map((b: any) => parse(b.key)).filter(Boolean).sort((a: any, b: any) => a.ts - b.ts);
+  const used = new Set(list.filter(x => x.slot !== null).map(x => x.slot));
+  for (const x of list) if (x.slot === null) {
+    let k = 0; while (used.has(k)) k++; used.add(k); x.slot = k;
+    const nk = keyOf(x.id, x.ts, x, k); await store.set(nk, "1"); await store.delete(x.key); x.key = nk;
+  }
+  return list;
+}
+function freeSlot(list: any[]) { const used = new Set(list.map(x => x.slot)); let k = 0; while (used.has(k)) k++; return k; }
+const pub = (x: any) => ({ id: x.id, ts: x.ts, idx: x.idx, role: x.role, lvl: x.lvl, slot: x.slot, name: x.name });
 async function sha(s: string) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join("");
@@ -44,9 +59,8 @@ async function findKey(store: any, id: string) {
   return blobs.map((b: any) => b.key);
 }
 const norm = (n: string) => n.toLowerCase().replace(/\s+/g, " ").trim();
-async function nameTaken(store: any, s: any, ownId: string) {
-  const { blobs } = await store.list();
-  return blobs.some((b: any) => { const p = parse(b.key); return p && p.id !== ownId && p.idx === s.idx && norm(p.name) === norm(s.name); });
+function nameTaken(list: any[], s: any, ownId: string) {
+  return list.some((p: any) => p.id !== ownId && p.idx === s.idx && norm(p.name) === norm(s.name));
 }
 const TAKEN = "Diesen Namen gibt es schon mit diesem Design. Bitte wähle ein anderes.";
 async function checkToken(id: string, token: string) {
@@ -59,15 +73,15 @@ export default async (req: Request, context: Context) => {
   const wall = getStore({ name: WALL, consistency: "strong" });
   try {
     if (req.method === "GET") {
-      const { blobs } = await wall.list();
-      const list = blobs.map((b: any) => parse(b.key)).filter(Boolean).sort((a: any, b: any) => a.ts - b.ts).slice(-MAX_LIST);
-      return json({ stickers: list });
+      const list = (await allStickers(wall)).slice(-MAX_LIST);
+      return json({ stickers: list.map(pub) });
     }
     const body = await req.json().catch(() => ({}));
 
     if (req.method === "POST") {
       const s: any = clean(body); if (s.err) return json({ error: s.err }, 400);
-      if (await nameTaken(wall, s, "")) return json({ error: TAKEN, taken: true }, 409);
+      const list = await allStickers(wall);
+      if (nameTaken(list, s, "")) return json({ error: TAKEN, taken: true }, 409);
       // Bremse: höchstens POSTS_PER_HOUR neue Sticker pro IP und Stunde
       const rl = getStore({ name: RL, consistency: "strong" });
       const ipH = (await sha("wow:" + (context.ip || "?"))).slice(0, 16), now = Date.now();
@@ -78,18 +92,21 @@ export default async (req: Request, context: Context) => {
       await rl.set(`${ipH}/${now}-${Math.random().toString(36).slice(2, 8)}`, "1");
       const id = crypto.randomUUID().replace(/-/g, "").slice(0, 12), token = crypto.randomUUID() + crypto.randomUUID();
       await getStore({ name: TOK, consistency: "strong" }).set(id, await sha(token));
-      await wall.set(keyOf(id, now, s), "1");
-      return json({ id, token, ts: now });
+      const slot = freeSlot(list);
+      await wall.set(keyOf(id, now, s, slot), "1");
+      return json({ id, token, ts: now, slot });
     }
 
     if (req.method === "PUT") {
       const id = String(body?.id ?? ""); if (!(await checkToken(id, body?.token))) return json({ error: "Nicht erlaubt." }, 403);
       const s: any = clean(body); if (s.err) return json({ error: s.err }, 400);
-      if (await nameTaken(wall, s, id)) return json({ error: TAKEN, taken: true }, 409);
-      const old = await findKey(wall, id); const ts = old.length ? (parse(old[0])?.ts || Date.now()) : Date.now();
-      await wall.set(keyOf(id, ts, s), "1");
-      await Promise.all(old.filter((k: string) => k !== keyOf(id, ts, s)).map((k: string) => wall.delete(k)));
-      return json({ ok: true, ts });
+      const list = await allStickers(wall);
+      if (nameTaken(list, s, id)) return json({ error: TAKEN, taken: true }, 409);
+      const mine = list.find(x => x.id === id);
+      const ts = mine ? mine.ts : Date.now(), slot = mine ? mine.slot : freeSlot(list), nk = keyOf(id, ts, s, slot);
+      await wall.set(nk, "1");
+      await Promise.all(list.filter(x => x.id === id && x.key !== nk).map(x => wall.delete(x.key)));
+      return json({ ok: true, ts, slot });
     }
 
     if (req.method === "DELETE") {

@@ -208,7 +208,7 @@ function swapFigs(o){const hasL=o.includes('<g class="fig">'),hasF=o.includes('<
   const g=`<g transform="translate(49.5 345.9) scale(0.41)">`+
     `<g class="fig">${figImg(F.leaderBody)}<g class="head">${figImg(F.leaderHead)}</g></g>`+
     `<g class="fig fig2">${figImg(F.followerBody)}<g class="head">${figImg(F.followerHead)}</g></g>`+
-    figImg(F.hands)+`</g>`;
+    `<g class="hands">${figImg(F.hands)}</g>`+`</g>`;
   o=o.slice(0,pos)+g+o.slice(pos);
   // Aquarell-Hintergrund (mit Titel) statt Vektor-Hintergrund, gemalte Sprechblasen statt LEADER/FOLLOWER-Schildern
   if(F.bg){const k=o.indexOf('<g transform="translate(195 640) scale(1.22)');if(k>=0)o=`<image href="${F.bg.uri}" x="0" y="0" width="390" height="844" preserveAspectRatio="xMidYMid slice"/>`+o.slice(k);}
@@ -237,4 +237,59 @@ function swapSolo(o,isL){const tag=isL?'<g class="fig">':'<g class="fig fig2">';
   let l=MK.legend;l=wrapTag(l,'<g transform="translate(195 300) scale(1.45)">','<g id="lgbadge">');l=wrapTag(l,'<g clip-path="url(#lsc)">','<g id="lgrays">');
   for(const x of [115,195,275])l=wrapTag(l,`<g transform="translate(${x} 574) scale(0.42)`,'<g class="lgtool">');MK.legend=l;
   let v=MK.level;['<g transform="translate(108 350) rotate(-6) scale(1.45)"','<g transform="translate(284 405) rotate(0) scale(1.5)"','<g transform="translate(104 520) rotate(-5) scale(1.5)"','<g transform="translate(286 585) rotate(8) scale(1.45)"'].forEach((nd,i)=>{v=wrapTag(v,nd,'<g class="lvs">');v=wrapTag(v,'<g class="lvs">'+nd,`<g class="lvf lvf${i}">`);});
+  if(typeof FIGS!=="undefined"&&FIGS.lvBg)v=swapLevelArt(v);
   MK.level=v;})();
+// Levelwahl im Aquarell-Look: Hintergrund, Titel, Rollen-Schild, Abzeichen, Button und Zurück-Knopf als gemalte Assets
+function lvImg(p,cx,cy,w){const h=w*p.h/p.w;return `<image href="${p.uri}" x="${(cx-w/2).toFixed(1)}" y="${(cy-h/2).toFixed(1)}" width="${w}" height="${h.toFixed(1)}"/>`;}
+function cutG(t,nd,rep){const i=t.indexOf(nd);if(i<0)return t;const e=gEnd(t,i);if(e<0)return t;return t.slice(0,i)+rep+t.slice(e);}
+function swapLevelArt(v){const F=FIGS,BR="#331a0e";
+  // Hintergrund + Titelschild (alles bis einschließlich Titelgruppe)
+  const d0=v.indexOf("<defs>"),ti=v.indexOf('<g transform="translate(195 118) rotate(-3)">');
+  if(d0>0&&ti>0){const te=gEnd(v,ti);
+    const bg=`<image href="${F.lvBg.uri}" x="0" y="0" width="390" height="844" preserveAspectRatio="xMidYMid slice"/>`+
+      `<g transform="rotate(-3.3 197 136)"><text x="197" y="140" text-anchor="middle" font-family="Lilita One,system-ui" font-size="38" textLength="288" lengthAdjust="spacing" fill="${BR}">WELCHES LEVEL?</text>`+
+      `<text x="197" y="161" text-anchor="middle" font-family="DM Sans,system-ui" font-size="12" font-weight="800" textLength="278" lengthAdjust="spacing" fill="${BR}">SUCH DIR EINS AUS, ES GIBT KEIN FALSCH</text></g>`;
+    v=v.slice(0,d0)+bg+v.slice(te);}
+  // Rollen-Schild: Platzhalter, wird je nach Rolle in SCREENS.level gefüllt
+  v=cutG(v,'<g transform="rotate(-2 195 214)">',"§ROLESIGN§");
+  // Abzeichen
+  [['<g transform="translate(108 350) rotate(-6) scale(1.45)"',F.lvB1,108,350,132],['<g transform="translate(284 405) rotate(0) scale(1.5)"',F.lvB2,284,402,150],
+   ['<g transform="translate(104 520) rotate(-5) scale(1.5)"',F.lvB3,102,518,142],['<g transform="translate(286 585) rotate(8) scale(1.45)"',F.lvB4,290,588,176]].forEach(([nd,p,x,y,w])=>{
+    v=cutG(v,nd,`<g style="cursor:pointer">${lvImg(p,x,y,w)}</g>`);});
+  // Zurück-Knopf
+  v=v.replace(/<g style="cursor:pointer">(<circle[^>]*\/>)+<path d="M44 35 L34 44 L44 53"[^>]*\/><\/g>/,lvImg(F.lvBack,41,46,52));
+  // Hinweis-Button unten
+  if(F.btnEmpty)v=cutG(v,'<g transform="rotate(-2 195 758)">',lvImg(F.btnEmpty,195,752,330)+
+    `<text x="195" y="757" transform="rotate(-2.3 195 752)" text-anchor="middle" font-family="Lilita One,system-ui" font-size="19" letter-spacing=".5" fill="${BR}">TIPPE DEIN LEVEL AN</text>`);
+  return v;}
+function lvRoleSign(){const L=st.role==="leader",F=FIGS,p=L?F.lvSignL:F.lvSignF,t=`DU TANZT ${ROLE()}`;
+  return `<g transform="rotate(-2 195 214)">${lvImg(p,195,214,226)}<text x="195" y="${L?218:220}" transform="rotate(-2.5 195 214)" text-anchor="middle" font-family="Lilita One,system-ui" font-size="17" letter-spacing="1" textLength="${L?150:170}" lengthAdjust="spacing" fill="#331a0e">${t}</text></g>`;}
+// Aquarell-Themen-Icons (Level 1-3) mit feinem Schlagschatten
+(function(){if(typeof FIGS==="undefined"||!FIGS.ic_fig||typeof A==="undefined")return;
+  const BOX={fig:[90,-76],tech:[105,-58],styling:[87,-77],music:[116,-44],social:[100,-71]};
+  const SH=`<defs><filter id="icsh" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="1.2" dy="2.4" stdDeviation="1.5" flood-color="#2a1208" flood-opacity=".38"/></filter></defs>`;
+  const img=t=>{const p=FIGS["ic_"+t],[w,y]=BOX[t],h=w*p.h/p.w;return `<image href="${p.uri}" x="${-w/2}" y="${y}" width="${w}" height="${h.toFixed(1)}" filter="url(#icsh)"/>`+(t==="fig"?`<text class="lvn" x="-0.5" y="56" text-anchor="middle" font-family="Lilita One,system-ui" font-size="15" fill="#3a1d10">L1</text>`:"");};
+  const body=x=>x.slice(x.indexOf(">")+1,x.lastIndexOf("</g>")).replace(/<ellipse[^>]*opacity="[^"]*"[^>]*\/>/g,"");const ORIG={};for(const t in BOX)if(A.icons[t])ORIG[t]=body(A.icons[t]).slice(0,160);
+  for(const t in BOX)if(A.icons[t])A.icons[t]=`<g>${SH}${img(t)}</g>`;
+  const swapAll=v=>{let i=0;const re=/<g transform="translate\(0 [0-9.]+\) scale\([0-9.]+\)"[^>]*>/g;let out="",last=0,m;
+    while((m=re.exec(v))){const e=gEnd(v,m.index);if(e<0)continue;const seg=v.slice(m.index,e),b=body(seg);let hit=null;for(const t in ORIG)if(b.startsWith(ORIG[t])){hit=t;break;}
+      if(hit){out+=v.slice(last,m.index)+m[0]+inner(hit,seg)+"</g>";last=e;re.lastIndex=e;}}
+    return out+v.slice(last);};
+  const inner=(t,old)=>{const lines=t==="social"?(old.match(/<line x1="0" y1="-\d+"[^>]*\/>/g)||[]).join(""):"";return SH+lines+img(t);};
+  for(const k of ["L12","F12","L3","F3"]){const R=A.rooms[k];if(!R)continue;
+    for(const it of R.items){if(!BOX[it.t])continue;
+      const lb=FIGS["lb_"+it.t],lm=it.label.match(/^<g transform="translate\(([-\d.]+) ([-\d.]+)\) rotate\(([-\d.]+)\)">/);
+      if(lb&&lm){const H=38,W=H*lb.w/lb.h,cx=+lm[1]-3,cy=+lm[2]-3;it.label=`<g transform="translate(${cx} ${cy}) rotate(${lm[3]})"><image href="${lb.uri}" x="${(-W/2).toFixed(1)}" y="${-H/2}" width="${W.toFixed(1)}" height="${H}" filter="url(#icsh)"/></g>`;}
+      const p=it.plain,pe=gEnd(p,0);if(pe>0){const op=p.match(/^<g[^>]*>/)[0];it.plain=op+inner(it.t,p.slice(0,pe))+"</g>"+p.slice(pe);}
+      const r=it.rim,fi=r.indexOf('<g filter="url(#rim');if(fi>=0){const i2=r.indexOf("<g transform",fi),e2=i2<0?-1:gEnd(r,i2);
+        if(e2>0){const op=r.slice(i2).match(/^<g[^>]*>/)[0];it.rim=r.slice(0,i2)+op+inner(it.t,r.slice(i2,e2))+"</g>"+r.slice(e2);}}}}
+  if(typeof Q!=="undefined")for(const t in BOX){const q=Q[t];if(!q||!q.svg)continue;let v=q.svg;
+    for(const [anchor,self] of [['<g transform="translate(48 136)',0],['<g transform="translate(330 760)',1],['<g transform="translate(118 296) scale(0.84)"',1]]){const oi=v.indexOf(anchor);if(oi<0)continue;
+      const ii=self?oi:v.indexOf('<g transform="translate(',oi+1),ie=ii<0?-1:gEnd(v,ii);if(ie<0)continue;const op=v.slice(ii).match(/^<g[^>]*>/)[0];
+      v=v.slice(0,ii)+op+inner(t,v.slice(ii,ie))+"</g>"+v.slice(ie);}
+    q.svg=v;}
+  if(typeof MK!=="undefined")for(const k in MK)if(typeof MK[k]==="string")MK[k]=swapAll(MK[k]);
+})();
+
+// Levelnummer auf dem Figuren-Sockel
+(function(){if(typeof render!=="function")return;const _r=render;render=function(){const x=_r.apply(this,arguments);try{document.querySelectorAll("#app text.lvn").forEach(t=>{t.textContent="L"+(st.level||1);});}catch(e){}return x;};})();

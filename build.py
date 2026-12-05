@@ -53,6 +53,7 @@ button{font-family:"Lilita One",system-ui;cursor:pointer;color:#111}
 .round{position:absolute;width:44px;height:44px;border-radius:50%;border:4px solid #111;background:#fff;font-size:26px;line-height:1;box-shadow:3px 4px 0 #111;display:flex;align-items:center;justify-content:center;padding:0 0 3px}
 .round.sm{width:36px;height:36px;font-size:16px}
 .round.arrow{background:#ffd23f}
+.round.xi{z-index:6;background:none;border:none;box-shadow:none;padding:0;width:48px;height:48px}.round.xi.sm{width:42px;height:42px}.round.xi img{width:100%;height:100%;display:block;pointer-events:none}.round.xi:active{outline:none;transform:scale(.92)}
 .mini{position:absolute;height:34px;padding:0 16px;border:3px solid #111;border-radius:18px;font-size:14px;letter-spacing:1px;box-shadow:3px 4px 0 #111}
 .hint{position:absolute;left:40px;top:712px;width:310px;height:54px;border:4px solid #111;border-radius:28px;background:#fff;font-family:"Lilita One";font-size:18px;display:flex;align-items:center;justify-content:center;transform:rotate(-2deg);box-shadow:5px 6px 0 #111}
 .foot{position:absolute;left:0;right:0;top:820px;text-align:center;font-size:10.5px;font-weight:700;letter-spacing:1px;opacity:.7}.imgb{position:absolute;background:none;border:0;padding:0;margin:0;cursor:pointer;transition:transform .12s}.imgb img{display:block;width:100%;height:auto;pointer-events:none}button.imgb:not(.tipb):active{transform:scale(.96)}.tipb span{position:absolute;left:0;right:0;top:51%;transform:translateY(-50%) rotate(-1.7deg);text-align:center;font-family:"Lilita One",system-ui;font-size:19px;letter-spacing:.5px;color:#331a0e;pointer-events:none}
@@ -128,6 +129,8 @@ button{font-family:"Lilita One",system-ui;cursor:pointer;color:#111}
 .lvf{transform-box:fill-box;transform-origin:50% 50%;animation:lvfl 3.2s ease-in-out infinite}
 .lvf1{animation-delay:-.8s;animation-duration:3.6s}.lvf2{animation-delay:-1.7s;animation-duration:3.0s}.lvf3{animation-delay:-2.4s;animation-duration:3.4s}
 @keyframes lvfl{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.hands{transform-box:fill-box;transform-origin:50% 50%;animation:hsw 3.4s ease-in-out infinite}
+@keyframes hsw{0%,100%{transform:translateY(-3.6px) rotate(-2.6deg)}50%{transform:translateY(-3.6px) rotate(2.6deg)}}
 .fig{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 3.4s ease-in-out infinite}.fig2{animation-delay:-1.7s}
 @keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.018)}}
 .head{transform-box:fill-box;transform-origin:50% 100%;animation:nod 2.6s ease-in-out infinite}.fig2 .head{animation-delay:-1.1s;animation-duration:2.9s}
@@ -136,7 +139,7 @@ button{font-family:"Lilita One",system-ui;cursor:pointer;color:#111}
 @keyframes bubw{0%,100%{transform:rotate(-2deg) translateY(0)}50%{transform:rotate(2deg) translateY(-3px)}}
 .itmidle{transform-box:fill-box;transform-origin:50% 50%;animation:itmp 2.2s ease-in-out infinite}
 @keyframes itmp{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-@media (prefers-reduced-motion:reduce){.lvf,.fig,.head,.bubw,.itmidle{animation:none}}
+@media (prefers-reduced-motion:reduce){.hands{animation:none;transform:translateY(-3.6px)}.lvf,.fig,.head,.bubw,.itmidle{animation:none}}
 
 '''
 html=f'''<!DOCTYPE html>

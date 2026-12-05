@@ -30,7 +30,12 @@ function bar(frac,txt,dark){const [c,c2]=LVCOL[st.level];const col=dark?"#fff":"
   <clipPath id="pb"><rect x="${x}" y="${y}" width="${w}" height="26" rx="13"/></clipPath><g clip-path="url(#pb)"><rect class="pbf" data-f="${frac}" data-w="${w}" x="${x}" y="${y}" width="${Math.round(w*frac)}" height="26" fill="${c}"/><rect class="pbf" data-f="${frac}" data-w="${w}" x="${x}" y="${y+3}" width="${Math.round(w*frac)}" height="6" fill="${c2}" opacity=".9"/><rect class="pbg" x="${x}" y="${y}" width="22" height="26" fill="#fff" opacity="0"/><rect class="pbflash" x="${x}" y="${y}" width="${w}" height="26" fill="#fff8c2" opacity="0"/></g><rect x="${x}" y="${y}" width="${w}" height="26" rx="13" fill="none" stroke="#111" stroke-width="3.5"/>`;}
 function roleTag(x,y){if(!st.role)return "";const L=st.role==="leader";const t=L?"LEADER":"FOLLOWER",w=L?62:74;
   return `<g transform="translate(${x} ${y}) rotate(-5)"><rect x="${-w/2+2}" y="-8" width="${w}" height="19" rx="9.5" fill="#111"/><rect x="${-w/2}" y="-10" width="${w}" height="19" rx="9.5" fill="${L?"#ff7eb6":"#7be07b"}" stroke="#111" stroke-width="2.5"/><text x="0" y="4.2" text-anchor="middle" font-family="Lilita One,system-ui" font-size="12" letter-spacing=".8" fill="#111">${t}</text></g>`;}
-function topbar(dark){const T=totals();return lvBadge(46,66,.58)+roleTag(46,97)+bar(T.qt?T.q/T.qt:0,`${T.q} / ${T.qt}`,dark);}
+function svgImg(p,cx,cy,w,extra=""){const h=w*p.h/p.w;return `<image href="${p.uri}" x="${(cx-w/2).toFixed(1)}" y="${(cy-h/2).toFixed(1)}" width="${w}" height="${h.toFixed(1)}"${extra}/>`;}
+function topBadges(){const F=typeof FIGS!=="undefined"?FIGS:null;const B=F&&F["cfB"+st.level];if(!B)return lvBadge(46,66,.58)+roleTag(46,97);
+  const W={1:52,2:56,3:54,4:64}[st.level];let o=svgImg(B,46,62,W);if(st.role){const R=st.role==="leader"?F.cfRoleL:F.cfRoleF;o+=`<g transform="rotate(-4 46 99)">${svgImg(R,46,99,st.role==="leader"?72:80)}</g>`;}return o;}
+function XI(){return typeof FIGS!=="undefined"&&FIGS.cfX?`<img src="${FIGS.cfX.uri}" alt="">`:"✕";}
+function XC(){return typeof FIGS!=="undefined"&&FIGS.cfX?" xi":"";}
+function topbar(dark){const T=totals();return topBadges()+bar(T.qt?T.q/T.qt:0,`${T.q} / ${T.qt}`,dark);}
 function btn(label,cls,act,style=""){return `<button class="pill ${cls||""}" style="${style}" onclick="${act}">${label}<span class="chev">›</span></button>`;}
 function backBtn(act,x=16,y=38){return `<button class="round" style="left:${x}px;top:${y}px" onclick="${act}" aria-label="Zurück">‹</button>`;}
 function stickerSVG(i,name,role,lvl){name=String(name);const rt=`${role} · L${lvl}`;const L=stickerLayout(i%8,name,rt);
@@ -40,7 +45,9 @@ function stickerSVG(i,name,role,lvl){name=String(name);const rt=`${role} · L${l
 // ---------- Screens ----------
 const SCREENS={};
 const BUB_PATH="M75 6 C108 2 142 24 144 62 C146 81 140 101.5 128.25 117.25 C126 127 124 143 114 156 C110 150 105 144 101.4 139.1 C95 141 86 144 78 144 C38 146 6 114 6 76 C4 36 38 10 75 6Z";
-function bubbleSVG(role){const L=role==="leader";const T=(x,inner)=>L?inner:`<g transform="translate(${x} 0) scale(-1 1) translate(${-x} 0)">${inner}</g>`;
+function bubbleSVG(role){const L=role==="leader";
+  if(typeof FIGS!=="undefined"&&FIGS.bubYL){const p=L?FIGS.bubYL:FIGS.bubYF,w=L?152:145,h=w*p.h/p.w,x=L?15:233,y=L?130:124;
+    return `<defs><filter id="bubsh" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dx="5" dy="9" result="o"/><feFlood flood-color="#2a1208" flood-opacity=".6"/><feComposite in2="o" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><image href="${p.uri}" x="${x}" y="${y}" width="${w}" height="${h.toFixed(1)}" filter="url(#bubsh)"/>`;}const T=(x,inner)=>L?inner:`<g transform="translate(${x} 0) scale(-1 1) translate(${-x} 0)">${inner}</g>`;
   const inner=`<path d="${BUB_PATH}" transform="translate(4 4)" fill="#111"/><path d="${BUB_PATH}" fill="#ffd23f" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="${L?46:104}" cy="30" rx="22" ry="7" fill="#fff" opacity=".45" transform="rotate(${L?-24:24} ${L?46:104} 30)"/>`
    +T(75,`<text x="75" y="58" text-anchor="middle" font-family="Lilita One,system-ui" font-size="29" fill="#111">Dance as</text><text x="75" y="90" text-anchor="middle" font-family="Lilita One,system-ui" font-size="29" fill="#111">${role}</text>`)
    +T(66,`<g transform="translate(66 134) rotate(-5)"><rect x="-44" y="-18" width="88" height="38" rx="19" fill="#111" transform="translate(0 4)"/><rect x="-44" y="-19" width="88" height="38" rx="19" fill="#7be07b" stroke="#111" stroke-width="3"/><text x="0" y="8" text-anchor="middle" font-family="Lilita One,system-ui" font-size="24" fill="#111">Yes</text></g>`);
@@ -60,7 +67,7 @@ SCREENS.start=()=>{const B=st.bubble;
   h+=`<div class="hit" style="left:20px;top:250px;width:150px;height:420px" onclick="st.bubble='leader';render()"></div>`;
   h+=`<div class="hit" style="left:220px;top:250px;width:150px;height:420px" onclick="st.bubble='follower';render()"></div>`;
   if(B){const L=B==="leader";
-    h+=`<div class="hit" style="left:${L?8:240}px;top:110px;width:142px;height:128px" onclick="go('level',{role:'${B}',bubble:null})" aria-label="Yes, als ${B} tanzen"></div>`;}
+    h+=`<div class="hit" style="left:${L?15:233}px;top:124px;width:145px;height:135px" onclick="go('level',{role:'${B}',bubble:null})" aria-label="Yes, als ${B} tanzen"></div>`;}
   const FG=typeof FIGS!=="undefined"?FIGS:null;
   if(FG&&FG.btnEmpty)h+=`<button class="imgb tipb" style="left:30px;top:662px;width:330px;transform:rotate(${tipAng()}deg)" onclick="tipToggle()" aria-label="Figur auswählen"><img src="${FG.btnEmpty.uri}" alt=""><span>${B?"ANDERE PERSON TIPPEN":"TIPPE DEINE FIGUR AN"}</span></button>`;
   else h+=`<div class="hint" style="${B?"left:60px;width:270px;font-size:17px;top:680px;":""}cursor:pointer" onclick="tipToggle()">${B?"ANDERE PERSON TIPPEN":"TIPPE DEINE FIGUR AN"}</div>`;
@@ -83,20 +90,28 @@ SCREENS.confirm=()=>{const [c]=LVCOL[st.level];
   let s=`<rect width="390" height="844" fill="#fff4d6"/>`;
   for(let i=0;i<24;i++){const a=i*15*Math.PI/180;s+=`<path d="M195 360 L${195+700*Math.cos(a-.08)} ${360+700*Math.sin(a-.08)} L${195+700*Math.cos(a+.08)} ${360+700*Math.sin(a+.08)}Z" fill="${c}" opacity="${i%2?.25:.45}"/>`;}
   s+=g(195,360,2.6,A.lvl[st.level]);
-  let h=svg(s)+`<button class="round" style="right:16px;top:38px" onclick="resetAll()">✕</button>`;
+  let h=svg(s)+`<button class="round${XC()}" style="right:16px;top:38px" onclick="resetAll()" aria-label="Schließen">${XI()}</button>`;
   h+=`<div class="rolechip" style="top:520px;background:${st.role==="leader"?"#ff7eb6":"#7be07b"}">${st.role==="leader"?"LEADER":"FOLLOWER"} · LEVEL ${st.level}</div>`;
   h+=`<div style="position:absolute;left:45px;top:640px;width:300px">${btn("START QUIZ","big yellow","go('room')")}</div>`;
   return h;};
 function roomKey(){const L=st.role==="leader";if(st.level===4)return L?"L4":"F4";if(st.level===3)return L?"L3":"F3";return L?"L12":"F12";}
-SCREENS.room=()=>{const R=A.rooms[roomKey()];let s=fxStartArt(R.bg);let hits="";
-  for(const it of R.items){const d=themeDone(it.t);let obj=(d?`<g class="itm" data-t="${it.t}">${it.rim}</g>`:`<g class="itmidle" style="animation-delay:${-(R.items.indexOf(it)*0.45).toFixed(2)}s">${it.plain}</g>`);
+function roomBgSwap(bg){const F=typeof FIGS!=="undefined"?FIGS:null;if(!F||!F.roomBg||st.level>3)return bg;const gi=bg.indexOf("<g");if(gi<0)return bg;
+  const sh=[...bg.matchAll(/<rect x="(\d+)" y="(\d+)" width="(\d+)" height="22" rx="6" fill="#c98d62"/g)].map(m=>({x:+m[1],y:+m[2],w:+m[3]}));
+  const main=sh.find(q=>q.w>=300)||{y:344};const S=Math.max(844/1376,(844-main.y)/(1376-582)),oy=main.y-582*S,W=768*S,ox=(390-W)/2;
+  let o=`<image href="${F.roomBg.uri}" x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" width="${W.toFixed(1)}" height="${(1376*S).toFixed(1)}" preserveAspectRatio="none"/>`;
+  if(F.roomPlank)o+=`<!--PLANK--><image href="${F.roomPlank.uri}" x="${(ox+99*S).toFixed(2)}" y="${(oy+581*S).toFixed(2)}" width="${(583*S).toFixed(2)}" height="${(79*S).toFixed(2)}" preserveAspectRatio="none"/>`;
+  return o+bg.slice(gi);}
+SCREENS.room=()=>{const R=A.rooms[roomKey()];let s=fxStartArt(roomBgSwap(R.bg));let hits="";
+  const NB=typeof FIGS!=="undefined"&&FIGS.roomBg&&st.level<=3;
+  for(const it of R.items){const d=themeDone(it.t);const dy=NB&&st.level===3&&it.t==="music"?80:0;const W_=x=>dy?`<g transform="translate(0 ${dy})">${x}</g>`:x;let obj=(d?`<g class="itm" data-t="${it.t}">${it.rim}</g>`:`<g class="itmidle" style="animation-delay:${-(R.items.indexOf(it)*0.45).toFixed(2)}s">${it.plain}</g>`);
     // Disco-Kugel hängt am Regal: hinter dem Regal zeichnen, Schnur verschwindet darin
-    let shelf=null;if(it.t==="social"){const re=/<rect x="\d+" y="(\d+)" width="\d+" height="22" rx="6" fill="#111"\/>/g;let mm;while((mm=re.exec(s))){const y=+mm[1];if(y<it.cy&&(!shelf||y>shelf.y))shelf={y,i:mm.index};}}
+    let shelf=null;if(it.t==="social"){const re=/<rect x="\d+" y="(\d+)" width="\d+" height="22" rx="6" fill="#111"\/>/g;let mm;while((mm=re.exec(s))){const y=+mm[1];if(y<it.cy&&(!shelf||y>shelf.y))shelf={y,i:mm.index};}if(!shelf&&s.includes("<!--PLANK-->"))shelf={i:s.indexOf("<!--PLANK-->")};}
+    obj=W_(obj);
     if(shelf){obj=obj.replace(/(<line x1="0" y1=")(-\d+)(" x2="0" y2="-46")/g,(q,p1,p2,p3)=>p1+(+p2-24)+p3);s=s.slice(0,shelf.i)+obj+s.slice(shelf.i);s+=`<g class="lbl" data-t="${it.t}">${it.label}</g>`+(d?it.star:"");}
-    else s+=obj+`<g class="lbl" data-t="${it.t}">${it.label}</g>`+(d?it.star:"");
-    hits+=`<div class="hit" style="left:${it.cx-75}px;top:${it.cy-85}px;width:150px;height:${st.level===4?190:170}px" onclick="openTheme('${it.t}')"></div>`;}
+    else s+=obj+W_(`<g class="lbl" data-t="${it.t}">${it.label}</g>`+(d?it.star:""));
+    hits+=`<div class="hit" style="left:${it.cx-75}px;top:${it.cy+dy-85}px;width:150px;height:${st.level===4?190:170}px" onclick="openTheme('${it.t}')"></div>`;}
   s+=topbar(false);
-  let h=svg(s)+`<svg class="bg" width="390" height="844" viewBox="0 0 390 844" style="pointer-events:none"><g id="vfx"></g></svg>`+hits+`<button class="round sm" style="right:14px;top:96px" onclick="st.dialog='cancel';render()">✕</button>`;
+  let h=svg(s)+`<svg class="bg" width="390" height="844" viewBox="0 0 390 844" style="pointer-events:none"><g id="vfx"></g></svg>`+hits+`<button class="round sm${XC()}" style="right:14px;top:96px" onclick="st.dialog='cancel';render()" aria-label="Schließen">${XI()}</button>`;
   h+=`<div class="tiny" style="top:${st.level===4?640:110}px${st.level===4?(st.role==="leader"?";left:175px;right:10px":";left:10px;right:175px"):""}">${st.level===4?'<span class="tinyp">Tippe ein Werkzeug an</span>':"Tippe einen Gegenstand an"}</div>`;
   if(st.dialog==="cancel") h+=dialog("Wirklich abbrechen?","Deine Antworten gehen verloren.",[["JA, ABBRECHEN","#ff7eb6","resetAll()"],["NEIN","#fff","st.dialog=null;render()"]]);
   return h;};

@@ -33,3 +33,11 @@ Eine einzige statische Seite, gehostet auf Netlify (wcs-levelcheck.netlify.app),
 - Schriften selbst hosten (Datenschutz)
 - Erlaubnis und Originaltexte von Berlin loves WCS
 - Rechtlich vollständiges Impressum vor öffentlichem Launch
+
+  - Aquarell-Umbau Teil 2 (Dez. 2026), alles über `figs.json` + Code in `fx.js`/`screens2.js`/`app.js`:
+    - Levelauswahl: `lvBg` (Hintergrund mit Titelschild), `lvB1–4` (Abzeichen), `lvSignL/lvSignF` (Rollenschild rot/grün), `lvBack`; Umbau in `swapLevelArt`, Rollenschild in `lvRoleSign`. Texte sind an Neigung und Mitte der gemalten Rahmen ausgerichtet.
+    - Startbildschirme (confirm): `cfBg1–4` (Strahlen, aus einem Bild umgefärbt, drehen sich um 195/330), `cfB1–4` (Abzeichen), `cfRoleL/cfRoleF`, `cfStart`, `cfX`; Umbau in `lvAnimate` (screens2.js).
+    - Kopfzeile (`topBadges`): `cfB*` + Rollenband. Schließen-Knöpfe nutzen `cfX` (Klasse `.round.xi`).
+    - Titelscreen: Sprechblasen `bubYL/bubYF` mit weichem Schlagschatten; Hände `hands` schwingen mit (`.hands`, Keyframes `hsw`).
+    - Zimmer L1–3: `roomBg` (Regal liegt auf der alten Regalhöhe), `roomPlank` als Layer über der Diskokugel (Marker `<!--PLANK-->`), Ghettoblaster/Kassette in L3 auf dem Boden.
+    - Themen-Icons `ic_*` und Schilder `lb_*` ersetzen per IIFE am Ende von `fx.js` alle Vorkommen (A.icons, Zimmer, Q-Vorlagen, MK-Vorlagen). Figur-Sockel zeigt `L<level>` (`text.lvn`, gesetzt im `render`-Wrapper).

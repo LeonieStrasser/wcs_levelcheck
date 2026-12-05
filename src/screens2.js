@@ -11,7 +11,7 @@ function checkMark(x,y){return `<circle cx="${x}" cy="${y}" r="17" fill="#111" t
 function padlockSVG(x,y){return `<g transform="translate(${x} ${y})"><path d="M-6 -4 V-9 Q-6 -16 0 -16 Q6 -16 6 -9 V-4" fill="none" stroke="#111" stroke-width="5"/><path d="M-6 -4 V-9 Q-6 -16 0 -16 Q6 -16 6 -9 V-4" fill="none" stroke="#fff" stroke-width="2"/><rect x="-10" y="-5" width="20" height="15" rx="3" fill="#ff7eb6" stroke="#111" stroke-width="3"/></g>`;}
 function tpl(h){return `<div class="tpl">${h}</div>`;}
 // ---- Levelwahl
-SCREENS.level=()=>{const L=st.role==="leader";let t=MK.level.replace("§ROLETXT§",`DU TANZT ${ROLE()}`);
+SCREENS.level=()=>{const L=st.role==="leader";let t=MK.level.replace("§ROLETXT§",`DU TANZT ${ROLE()}`).replace("§ROLESIGN§",typeof lvRoleSign==="function"?lvRoleSign():"");
   if(L)t=t.replace('fill="#7be07b" stroke="#111" stroke-width="3.5"/><text x="195" y="221"','fill="#ff7eb6" stroke="#111" stroke-width="3.5"/><text x="195" y="221"');
   return tpl(t)+hit(18,22,47,48,"resetAll()","Zurück",1)+[[30,256,157,188],[144,286,240,238],[27,440,157,162],[198,484,191,202]].map((b,i)=>hit(b[0],b[1],b[2],b[3],`lvlPick(${i})`,"Level "+(i+1),0,{noRing:true})).join("");};
 // ---- Bestätigung
@@ -180,12 +180,20 @@ function lvAnimate(t){
   const rays=(t.match(/<polygon points="195,330 [^>]*\/>/g)||[]).join("");
   let first=true;t=t.replace(/<polygon points="195,330 [^>]*\/>/g,()=>{if(first){first=false;return "§RAYS§";}return "";});
   const rot=REDUCED?"":`<animateTransform attributeName="transform" type="rotate" from="0 195 330" to="360 195 330" dur="60s" repeatCount="indefinite"/>`;
-  t=t.replace("§RAYS§",`<g id="lvrays">${rays}</g>`);
+  const cb=typeof FIGS!=="undefined"&&FIGS["cfBg"+st.level];t=t.replace("§RAYS§",`<g id="lvrays">${cb?`<image href="${cb.uri}" x="-375" y="-240" width="1140" height="1140"/>`:rays}</g>`);
   const parts=(t.match(/<(?:polygon|rect|circle)[^>]*stroke-width="2\.5"[^>]*\/>/g)||[]).join("");
   first=true;t=t.replace(/<(?:polygon|rect|circle)[^>]*stroke-width="2\.5"[^>]*\/>/g,()=>{if(first){first=false;return "§PARTS§";}return "";});
   t=t.replace("§PARTS§",`<g id="lvfall">${parts}</g>`);
+  const cbB=typeof FIGS!=="undefined"&&FIGS["cfB"+st.level];if(cbB){const bi=t.indexOf('<g transform="translate(195 330)');const be=bi<0?-1:gEnd(t,bi);
+    if(be>0){const W={1:214,2:228,3:216,4:268}[st.level],H=W*cbB.h/cbB.w;t=t.slice(0,bi)+`<g transform="translate(195 330)"><image href="${cbB.uri}" x="${-W/2}" y="${(-H/2).toFixed(1)}" width="${W}" height="${H.toFixed(1)}"/></g>`+t.slice(be);}}
   t=t.replace(/<g transform="translate\(195 330\)/,`<g class="lvpulse"><g transform="translate(195 330)`).replace("</g></svg><div","</g></g></svg><div");
   t=t.replace(`<div style="position:absolute;left:40px;top:630px`,`<div class="lvbtn" style="position:absolute;left:40px;top:630px`);
+  if(typeof FIGS!=="undefined"&&FIGS.cfStart){const F=FIGS,im=(p,w,st_="")=>`<img src="${p.uri}" alt="" style="display:block;width:${w}px;height:auto;${st_}">`;
+    const R=st.role==="leader"?F.cfRoleL:F.cfRoleF;
+    t=t.replace(/<div style="position:absolute;left:70px;top:510px[^>]*>[^<]*<\/div>/,`<div style="position:absolute;left:0;right:0;top:${546-130*R.h/R.w}px;display:flex;justify-content:center;pointer-events:none">${im(R,260)}</div>`);
+    t=t.replace(/(<div class="lvbtn" style=")[^"]*(">)[\s\S]*?START QUIZ<\/div>/,`$1position:absolute;left:35px;top:${674-160*F.cfStart.h/F.cfStart.w}px;width:320px;cursor:pointer$2${im(F.cfStart,320)}</div>`);
+    t=t.replace(/<div style="position:absolute;left:20px;top:50px;width:44px;height:44px[^>]*><svg[\s\S]*?<\/svg><\/div>/,`<div style="position:absolute;left:16px;top:47px;pointer-events:none">${im(F.cfX,52)}</div>`);}
+  t=t.replace('font-weight:700;color:#111;opacity:.8">Nichts wird','font-weight:700;color:#331a0e;opacity:.85">Nichts wird');
   return LV_CSS+t;}
 function startLvFx(){cancelAnimationFrame(LVF.raf);LVF.raf=0;const g_=document.getElementById("lvfall");if(!g_||REDUCED)return;
   const P=[...g_.children].map(el=>{let x,y,r=0;

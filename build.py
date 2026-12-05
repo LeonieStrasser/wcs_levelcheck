@@ -91,6 +91,8 @@ button{font-family:"Lilita One",system-ui;cursor:pointer;color:#111}
 .endbtns{position:absolute;left:24px;right:24px;top:640px;display:grid;gap:12px}.endbtns .sub{color:#fff;text-align:center;font-size:12.5px;font-weight:700;margin-top:-4px}
 .endbtns .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.endbtns .row .pill{font-size:14px;padding:6px 30px 6px 10px}
 .scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden}.scroll .bg{position:relative}
+.wtaken{position:absolute;width:40px;height:40px;border-radius:50%;pointer-events:none;background:linear-gradient(135deg,transparent 45%,rgba(255,255,255,.8) 45%,rgba(255,255,255,.8) 55%,transparent 55%),rgba(28,28,61,.66)}.wtaken.big{left:85px;top:310px;width:220px;height:220px;background:rgba(28,28,61,.42)}
+.wallwarn{position:absolute;left:28px;right:28px;top:630px;background:#ff7eb6;color:#111;border:3px solid #111;border-radius:14px;padding:6px 10px;font:800 12px/1.3 "DM Sans",system-ui,sans-serif;text-align:center;box-shadow:3px 4px 0 #111;pointer-events:none}
 .wallrm{position:absolute;left:95px;width:200px;height:30px;background:none;border:0;color:#fff;opacity:.65;font:700 13px "DM Sans",system-ui,sans-serif;text-decoration:underline;cursor:pointer}
 .wallnote{position:absolute;left:0;right:0;text-align:center;color:#fff;font-size:13px;font-weight:700;opacity:.7}
 .lbl{position:absolute;left:30px;color:#fff;font-family:"Lilita One";font-size:14px;letter-spacing:2px;opacity:.85}

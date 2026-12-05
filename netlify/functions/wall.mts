@@ -43,6 +43,12 @@ async function findKey(store: any, id: string) {
   const { blobs } = await store.list({ prefix: id + "~" });
   return blobs.map((b: any) => b.key);
 }
+const norm = (n: string) => n.toLowerCase().replace(/\s+/g, " ").trim();
+async function nameTaken(store: any, s: any, ownId: string) {
+  const { blobs } = await store.list();
+  return blobs.some((b: any) => { const p = parse(b.key); return p && p.id !== ownId && p.idx === s.idx && norm(p.name) === norm(s.name); });
+}
+const TAKEN = "Diesen Namen gibt es schon mit diesem Design. Bitte wähle ein anderes.";
 async function checkToken(id: string, token: string) {
   if (!/^[a-z0-9]{8,20}$/.test(id) || typeof token !== "string" || token.length < 20) return false;
   const saved = await getStore({ name: TOK, consistency: "strong" }).get(id);
@@ -61,6 +67,7 @@ export default async (req: Request, context: Context) => {
 
     if (req.method === "POST") {
       const s: any = clean(body); if (s.err) return json({ error: s.err }, 400);
+      if (await nameTaken(wall, s, "")) return json({ error: TAKEN, taken: true }, 409);
       // Bremse: höchstens POSTS_PER_HOUR neue Sticker pro IP und Stunde
       const rl = getStore({ name: RL, consistency: "strong" });
       const ipH = (await sha("wow:" + (context.ip || "?"))).slice(0, 16), now = Date.now();
@@ -78,6 +85,7 @@ export default async (req: Request, context: Context) => {
     if (req.method === "PUT") {
       const id = String(body?.id ?? ""); if (!(await checkToken(id, body?.token))) return json({ error: "Nicht erlaubt." }, 403);
       const s: any = clean(body); if (s.err) return json({ error: s.err }, 400);
+      if (await nameTaken(wall, s, id)) return json({ error: TAKEN, taken: true }, 409);
       const old = await findKey(wall, id); const ts = old.length ? (parse(old[0])?.ts || Date.now()) : Date.now();
       await wall.set(keyOf(id, ts, s), "1");
       await Promise.all(old.filter((k: string) => k !== keyOf(id, ts, s)).map((k: string) => wall.delete(k)));
